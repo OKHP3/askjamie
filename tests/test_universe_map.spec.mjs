@@ -1724,7 +1724,10 @@ try {
   await noJs.locator(".universe-map-group[open] .mermaid").first().evaluate(e => e.setAttribute("data-processed", "true"));
   assert.equal(await noJs.locator(".universe-map-group[open] .mermaid").first().evaluate(e => getComputedStyle(e).visibility), "hidden", "Mermaid's early processed flag must not expose source before SVG insertion");
   const noMermaid = await browser.newPage();
-  await noMermaid.route("**/assets/vendor/mermaid/mermaid.esm.min.mjs", route => route.abort());
+  await noMermaid.route(
+    url => url.pathname === "/assets/vendor/mermaid/mermaid.esm.min.mjs",
+    route => route.abort()
+  );
   await noMermaid.goto(`${base}/universe/`);
   const fallbackGroups = noMermaid.locator(".universe-map-group");
   for (let i = 0; i < report.diagrams.length; i++) {

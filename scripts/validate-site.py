@@ -534,6 +534,14 @@ def validate_mermaid_version_pin(pages: list[Path]) -> list[Finding]:
             "and the vendored runtime have drifted out of sync",
         ))
 
+    initializer = ROOT / "assets/js/mermaid-init.js"
+    import_statement = f'import("/assets/vendor/mermaid/mermaid.esm.min.mjs?v={pinned}")'
+    if not initializer.is_file() or import_statement not in initializer.read_text(encoding="utf-8"):
+        findings.append(Finding(
+            "ERROR", initializer.relative_to(ROOT).as_posix(),
+            f"Mermaid import must use the vendored version {pinned} as its cache key",
+        ))
+
     return findings
 
 
