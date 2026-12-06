@@ -83,7 +83,7 @@ Out of scope unless explicitly requested:
 ### Confirmed architecture
 
 - Frontend: vanilla HTML5, CSS3 custom properties, and browser JavaScript.
-- Diagramming: Mermaid.js 12.4.0 is vendored locally under
+- Diagramming: Mermaid.js 12.4.1 is vendored locally under
   `assets/vendor/mermaid/` and imported by `universe/index.html`.
   Initialization preserves dagre, default/classic appearance and 200px
   flowchart label wrapping. Mermaid 12 requires ES2024 and Safari 17.4+;
