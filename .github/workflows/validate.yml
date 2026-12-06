@@ -39,6 +39,9 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     name: Validate site HTML, links, and structure
+    outputs:
+      pages_artifact_id: ${{ steps.upload_pages.outputs.artifact_id }}
+      pages_artifact_name: ${{ steps.pages_identity.outputs.name }}
 
     steps:
       - name: Checkout repository
@@ -163,6 +166,22 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+      - name: Name the Pages artifact for this validation attempt
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: pages_identity
+        run: |
+          printf 'name=github-pages-%s-attempt-%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+      - name: Upload site artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: upload_pages
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          name: ${{ steps.pages_identity.outputs.name }}
+          path: .scratch/pages-release
+          # The validated allowlist includes public .well-known files.
+          include-hidden-files: true
+
   deploy:
     name: Deploy validated site to GitHub Pages
     # Allow the action's 10-minute deployment window, the bounded 3-minute
@@ -196,32 +215,53 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Require the exact validated Pages artifact identity
+        env:
+          PAGES_ARTIFACT_ID: ${{ needs.validate.outputs.pages_artifact_id }}
+          PAGES_ARTIFACT_NAME: ${{ needs.validate.outputs.pages_artifact_name }}
+        shell: bash
+        run: |
+          if [[ ! "$PAGES_ARTIFACT_ID" =~ ^[1-9][0-9]*$ || ! "$PAGES_ARTIFACT_NAME" =~ ^github-pages-${GITHUB_SHA}-attempt-[1-9][0-9]*$ ]]; then
+            echo 'The validation job did not provide an exact Pages artifact identity.' >&2
+            exit 1
+          fi
+
       - name: Download validated Pages artifact
         uses: actions/download-artifact@v8
         with:
-          name: pages-site-${{ github.sha }}
-          path: dist-pages
+          artifact-ids: ${{ needs.validate.outputs.pages_artifact_id }}
+          path: ${{ runner.temp }}/validated-pages
+
+      - name: Extract the exact Pages tar for the served-file probe
+        run: |
+          mkdir -p dist-pages
+          python3 - "$RUNNER_TEMP/validated-pages/artifact.tar" <<'PY'
+          import sys
+          import tarfile
+
+          with tarfile.open(sys.argv[1], mode="r:") as archive:
+              if any(not (member.isdir() or member.isreg()) for member in archive.getmembers()):
+                  raise ValueError("Pages artifact must contain regular files and directories only")
+              archive.extractall("dist-pages", filter="data")
+          PY
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v5.0.0
-        with:
-          path: 'dist-pages'
-          # The validated allowlist includes public .well-known files.
-          include-hidden-files: true
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5.0.1
+        with:
+          artifact_name: ${{ needs.validate.outputs.pages_artifact_name }}
 
       - name: Verify served sample against deployed artifact
+        env:
+          PAGES_ARTIFACT_NAME: ${{ needs.validate.outputs.pages_artifact_name }}
         run: |
           python3 probe-tools/scripts/check-deployed-pages.py \
             --artifact-root dist-pages --base https://askjamie.bot \
             --expected-source-revision "$GITHUB_SHA" --runner-revision "$GITHUB_SHA" \
-            --expected-artifact-name "pages-site-$GITHUB_SHA" \
+            --expected-artifact-name "$PAGES_ARTIFACT_NAME" \
             --report artifacts/deployed-pages/report.json
 
       - name: Summarize served sample
