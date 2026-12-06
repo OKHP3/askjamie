@@ -5,6 +5,7 @@ import contextlib
 import io
 import os
 import tempfile
+import tarfile
 import unittest
 import subprocess
 import sys
@@ -210,7 +211,7 @@ class PagesArtifactSafetyTests(unittest.TestCase):
 
     def test_ci_transports_only_filtered_artifact_including_well_known(self):
         workflow = (SCRIPT.parent.parent / ".github/workflows/validate.yml").read_text()
-        upload = workflow.split("- name: Preserve validated Pages artifact", 1)[1].split("  deploy:", 1)[0]
+        upload = workflow.split("- name: Preserve validated Pages artifact", 1)[1].split("\n      - name:", 1)[0]
         self.assertIn("--output .scratch/pages-release", workflow)
         prepare = workflow.index("- name: Prepare public Pages artifact for browser QA")
         browser_qa = workflow.index("- name: Run full browser responsive QA and JavaScript smoke tests")
@@ -221,9 +222,11 @@ class PagesArtifactSafetyTests(unittest.TestCase):
         self.assertIn("path: .scratch/pages-release", upload)
         self.assertIn("include-hidden-files: true", upload)
         pages_upload = workflow.split("- name: Upload site artifact", 1)[1].split(
-            "- name: Deploy to GitHub Pages", 1
+            "  deploy:", 1
         )[0]
-        self.assertIn("path: 'dist-pages'", pages_upload)
+        self.assertIn("path: .scratch/pages-release", pages_upload)
+        self.assertIn("name: ${{ steps.pages_identity.outputs.name }}", pages_upload)
+        self.assertIn("pages_artifact_id: ${{ steps.upload_pages.outputs.artifact_id }}", workflow)
         self.assertEqual(upload.count("include-hidden-files: true"), 1)
         self.assertEqual(pages_upload.count("include-hidden-files: true"), 1)
         self.assertEqual(workflow.count("include-hidden-files: true"), 2)
@@ -237,13 +240,17 @@ class PagesArtifactSafetyTests(unittest.TestCase):
         self.assertIn("ref: ${{ github.sha }}", checkout)
         self.assertIn("path: probe-tools", checkout)
         self.assertLess(deploy.index("Checkout exact revision"), deploy.index("Download validated"))
+        self.assertLess(deploy.index("Require the exact validated Pages artifact identity"), deploy.index("Download validated"))
+        self.assertLess(deploy.index("Download validated"), deploy.index("uses: actions/deploy-pages@"))
         self.assertLess(deploy.index("uses: actions/deploy-pages@"), deploy.index("Verify served sample"))
+        self.assertIn("artifact-ids: ${{ needs.validate.outputs.pages_artifact_id }}", deploy)
+        self.assertIn("artifact_name: ${{ needs.validate.outputs.pages_artifact_name }}", deploy)
         after_deploy = deploy.split("uses: actions/deploy-pages@", 1)[1]
         self.assertIn("python3 probe-tools/scripts/check-deployed-pages.py", after_deploy)
         self.assertIn("--artifact-root dist-pages", after_deploy)
-        self.assertIn('--expected-artifact-name "pages-site-$GITHUB_SHA"', after_deploy)
+        self.assertIn('--expected-artifact-name "$PAGES_ARTIFACT_NAME"', after_deploy)
         self.assertNotIn("prepare-pages-artifact.py", deploy)
-        self.assertNotIn("upload-pages-artifact", after_deploy)
+        self.assertNotIn("upload-pages-artifact", deploy)
         self.assertNotIn("--output", deploy)
         self.assertIn("timeout-minutes: 15", deploy)
         for name in ("Summarize served sample", "Retain served sample evidence"):
@@ -251,6 +258,45 @@ class PagesArtifactSafetyTests(unittest.TestCase):
             self.assertIn("if: always()", step)
         self.assertIn("path: artifacts/deployed-pages", after_deploy)
         self.assertIn("retention-days: 90", after_deploy)
+
+    def test_pages_handoff_names_validation_attempt_and_reuses_its_identity(self):
+        workflow = (SCRIPT.parent.parent / ".github/workflows/validate.yml").read_text()
+        create_name = workflow_run_script(workflow, "Name the Pages artifact for this validation attempt")
+        require_identity = workflow_run_script(workflow, "Require the exact validated Pages artifact identity")
+        revision = "a" * 40
+        artifact_name = f"github-pages-{revision}-attempt-1"
+        output = self.base / "step-output"
+        process = run_workflow_script(create_name, self.root, {
+            **os.environ, "GITHUB_SHA": revision, "GITHUB_RUN_ATTEMPT": "1", "GITHUB_OUTPUT": str(output),
+        })
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertEqual(output.read_text(), f"name={artifact_name}\n")
+
+        deploy_env = {**os.environ, "GITHUB_SHA": revision, "GITHUB_RUN_ATTEMPT": "2",
+                      "PAGES_ARTIFACT_ID": "12345", "PAGES_ARTIFACT_NAME": artifact_name}
+        self.assertEqual(run_workflow_script(require_identity, self.root, deploy_env).returncode, 0)
+        for invalid in ({"PAGES_ARTIFACT_ID": ""}, {"PAGES_ARTIFACT_NAME": "github-pages"},
+                        {"GITHUB_SHA": "b" * 40}):
+            with self.subTest(invalid=invalid):
+                result = run_workflow_script(require_identity, self.root, deploy_env | invalid)
+                self.assertNotEqual(result.returncode, 0)
+
+    def test_pages_handoff_extracts_the_official_tar_for_the_probe(self):
+        workflow = (SCRIPT.parent.parent / ".github/workflows/validate.yml").read_text()
+        extract = workflow_run_script(workflow, "Extract the exact Pages tar for the served-file probe")
+        data = {"index.html": b"public site", ".well-known/security.txt": b"public contact"}
+        archive_path = self.base / "validated-pages/artifact.tar"
+        archive_path.parent.mkdir()
+        with tarfile.open(archive_path, "w:") as archive:
+            for name, contents in data.items():
+                member = tarfile.TarInfo("./" + name)
+                member.size = len(contents)
+                archive.addfile(member, io.BytesIO(contents))
+
+        result = run_workflow_script(extract, self.root, {**os.environ, "RUNNER_TEMP": str(self.base)})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name, contents in data.items():
+            self.assertEqual((self.root / "dist-pages" / name).read_bytes(), contents)
 
     def test_post_deployment_hero_check_downloads_release_css_for_the_deployment_revision(self):
         workflow = (SCRIPT.parent.parent /

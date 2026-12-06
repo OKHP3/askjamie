@@ -168,7 +168,10 @@ def run_probe(artifact_root, source_revision, artifact_name, *, base=BASE,
     budget = {"attempts": 0, "requests": 0, "bytes": 0}
     try:
         base = checked_base(base)
-        if not re.fullmatch(r"[0-9a-f]{40}", source_revision) or artifact_name != "pages-site-" + source_revision:
+        if not re.fullmatch(r"[0-9a-f]{40}", source_revision) or (
+            artifact_name != "pages-site-" + source_revision
+            and not re.fullmatch(rf"github-pages-{source_revision}-attempt-[1-9][0-9]*", artifact_name)
+        ):
             raise ProbeError("configuration", "Artifact name must identify the exact 40-character source revision")
         root = Path(artifact_root).absolute()
         expected = {}

@@ -58,8 +58,8 @@ class Fixture:
     def sleep(self, seconds):
         self.now += seconds
 
-    def run(self, **kwargs):
-        return probe.run_probe(self.root, SHA, "pages-site-" + SHA, runner_revision="b" * 40,
+    def run(self, artifact_name="pages-site-" + SHA, **kwargs):
+        return probe.run_probe(self.root, SHA, artifact_name, runner_revision="b" * 40,
                                opener_factory=self.opener, clock=lambda: self.now, sleep=self.sleep, **kwargs)
 
 
@@ -77,6 +77,20 @@ def test_exact_artifact_bytes_and_evidence_labels(fixture):
     assert all(call[2] == "identity" for call in fixture.calls)
     assert report["paths"][1]["artifact_path"] == ".well-known/security.txt"
     assert "No remote revision" in report["evidence_limit"]
+
+
+def test_exact_pages_attempt_name_is_preserved_in_probe_evidence(fixture):
+    name = "github-pages-" + SHA + "-attempt-2"
+    report = fixture.run(artifact_name=name)
+    assert report["outcome"] == "PASS"
+    assert report["expected_artifact_name"] == name
+
+
+@pytest.mark.parametrize("name", ["github-pages", "github-pages-" + SHA + "-attempt-0",
+                                 "github-pages-" + "b" * 40 + "-attempt-1"])
+def test_wrong_pages_attempt_identity_stops_before_any_request(fixture, name):
+    assert fixture.run(artifact_name=name)["error"]["classification"] == "configuration"
+    assert not fixture.calls
 
 
 def test_missing_local_input_fails_before_requests_and_report_is_retained(fixture, tmp_path):
