@@ -21,7 +21,7 @@ runtime and workflow configuration. Keep project facts here aligned with
 - `assets/css/theme.css` is the single shared stylesheet.
 - `assets/js/app.js` provides analytics bootstrap, search, navigation, theme
   behavior, reading progress, scroll behavior, and related shared browser work.
-- `assets/js/mermaid-init.js` initializes the locally vendored Mermaid 12.4.0
+- `assets/js/mermaid-init.js` initializes the locally vendored Mermaid 12.4.1
   runtime from `assets/vendor/mermaid/` for the Universe page.
 - Baloo 2, Open Sans, and Kalam are intentionally loaded from Google Fonts in
   each page shell. No local font bundle is published.

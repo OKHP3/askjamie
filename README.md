@@ -41,7 +41,7 @@ lens-system/          # Lens System hub — four purpose-built GPTs
 assets/
   css/theme.css        # Single stylesheet — GLOBAL → OKH → GLEE → ASKJAMIE tiers
   js/app.js            # Single JS file — analytics, search modal, nav, GA4 events
-  js/mermaid-init.js   # Mermaid 12.4.0 ESM init (universe page only)
+  js/mermaid-init.js   # Mermaid 12.4.1 ESM init (universe page only)
   data/search-index.json  # Pre-built search index (26 content pages)
   img/                 # Brand assets, avatars, case study images
   docs/                # Generated docs (audit reports, QA results, specs)
@@ -66,9 +66,9 @@ checks the VERSION pin matches the vendored bundle and that every page
 rendering a live diagram carries a CSP class that actually allows Mermaid's
 runtime-generated inline styles (see `scripts/csp.py`).
 
-The reviewed vendor pin is 12.4.0. The entry module and chunks come from the
-[official npm release archive](https://registry.npmjs.org/mermaid/-/mermaid-12.4.0.tgz)
-with verified integrity `sha512-j2gvsGUFeS/53WdYLl9H5G2YtMZX9G/PlCvV3E5Pf4j5XSnK19DwazU6wki7OTcKeYKed7+qujRDLhy8NV2zBg==`.
+The reviewed vendor pin is 12.4.1. The entry module and chunks come from the
+[official npm release archive](https://registry.npmjs.org/mermaid/-/mermaid-12.4.1.tgz)
+with verified integrity `sha512-8uCLCSeow+N6CrNzAB54lbNFipC1DOPXZeOTeSlfvJaNUohg0A9eebmJNxs4Ik/OyEDqmF2thvyCzkwkmNnTtg==`.
 Initialization explicitly retains the
 previous dagre layout, default/classic appearance and 200px flowchart label
 wrapping, with per-diagram front matter taking precedence. Mermaid 12 targets
