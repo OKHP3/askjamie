@@ -3,8 +3,8 @@
     "node": "24.22.1"
   },
   "devDependencies": {
-    "lighthouse": "13.6.0",
-    "playwright": "1.65.1"
+    "lighthouse": "13.7.0",
+    "playwright": "1.65.2"
   },
   "scripts": {
     "validate": "python3 scripts/validate-site.py",
