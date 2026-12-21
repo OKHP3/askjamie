@@ -15,6 +15,53 @@ async function waitFor(locator, options, path, description) {
   }
 }
 
+// With scripts off, these two routes rely on the critical sheet indefinitely.
+async function checkSkipLink(context, path, firstHref) {
+  const tab = await context.newPage();
+  try {
+    // With scripts off, DOMContentLoaded can precede the critical stylesheet.
+    await tab.goto(`${baseUrl}${path}`, { waitUntil: "load" });
+    const skip = tab.locator('a.skip-link[href="#main"]');
+    const clipped = () => skip.evaluate((link) => {
+      const box = link.getBoundingClientRect();
+      return box.width <= 1 && box.height <= 1 && getComputedStyle(link).clip !== "auto";
+    });
+    check(await tab.evaluate(() => {
+      const critical = document.querySelector('link[href^="/assets/css/critical-hero.css"]');
+      const theme = document.querySelector("link[data-deferred-styles]");
+      return Boolean(critical?.sheet) && theme?.media === "not all";
+    }), `${path}: expected critical styles with the full theme deferred`);
+    check(await clipped(), `${path}: skip link should be hidden at rest`);
+    await tab.keyboard.press("Tab");
+    const visible = await skip.evaluate((link) => {
+      const style = getComputedStyle(link);
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      const text = range.getBoundingClientRect();
+      const inside = (r) => r.width > 1 && r.height > 1 && r.top >= 0 && r.left >= 0 &&
+        r.right <= document.documentElement.clientWidth && r.bottom <= innerHeight;
+      return document.activeElement === link && style.clip === "auto" &&
+        style.visibility === "visible" && Number(style.opacity) > 0 &&
+        inside(link.getBoundingClientRect()) && inside(text) &&
+        link.contains(document.elementFromPoint(text.x + text.width / 2, text.y + text.height / 2));
+    });
+    check(visible, `${path}: first Tab must reveal Skip to content without JavaScript`);
+    if (!visible) return;
+
+    await tab.keyboard.press("Enter");
+    await waitFor(tab.locator("main#main:target"), { state: "attached", timeout: 3000 },
+      path, "Skip to content did not target main");
+    check(await clipped(), `${path}: skip link stayed visible after activation`);
+    await tab.keyboard.press("Tab");
+    check(await tab.evaluate((href) => {
+      const first = document.querySelector("main#main a[href]");
+      return document.activeElement === first && first.getAttribute("href") === href;
+    }, firstHref), `${path}: Tab after skipping must reach the first content link (${firstHref})`);
+  } finally {
+    await tab.close();
+  }
+}
+
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext();
 const page = await context.newPage();
@@ -59,6 +106,8 @@ try {
   );
 
   const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+  await checkSkipLink(noJsContext, universePath, "/");
+  await checkSkipLink(noJsContext, "/lens-system/okhp3-brandguard/", "/whats-next/");
   const noJsPage = await noJsContext.newPage();
   await noJsPage.goto(`${baseUrl}${universePath}`, { waitUntil: "domcontentloaded" });
   check(
