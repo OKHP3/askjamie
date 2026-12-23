@@ -62,6 +62,67 @@ async function checkSkipLink(context, path, firstHref) {
   }
 }
 
+// At 768px the shared desktop dropdown and the mobile menu both match.
+// Hold the stylesheet response so a fast connection cannot skip the first check.
+async function checkContactFocus(context, path) {
+  const tab = await context.newPage();
+  let release;
+  const pending = new Promise((resolve) => { release = resolve; });
+  try {
+    await tab.setViewportSize({ width: 768, height: 1024 });
+    await tab.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin !== new URL(baseUrl).origin) return route.abort();
+      if (url.pathname === "/assets/css/theme.css") await pending;
+      await route.continue();
+    });
+    await tab.goto(`${baseUrl}${path}`, { waitUntil: "domcontentloaded" });
+    await tab.locator(".nav-toggle").press("Enter");
+    await waitFor(tab.locator('#navigation a[href="/#main"]:focus'), { state: "attached", timeout: 3000 },
+      path, "Menu did not move focus to its first link");
+    await tab.locator("#navigation").evaluate(async (nav) => {
+      await Promise.allSettled(nav.getAnimations().map((animation) => animation.finished));
+    });
+
+    const contact = tab.locator('#navigation .submenu a[href="/contact/"]');
+    for (let i = 0; i < 12 && !await contact.evaluate((a) => a.matches(":focus")); i++) {
+      await tab.keyboard.press("Tab");
+    }
+    const contactVisible = (requireFocus) => contact.evaluate((a, focused) => {
+      const range = document.createRange();
+      range.selectNodeContents(a);
+      const text = range.getBoundingClientRect();
+      const hit = document.elementFromPoint(text.x + text.width / 2, text.y + text.height / 2);
+      const style = getComputedStyle(a);
+      return (!focused || a.matches(":focus-visible")) &&
+        style.visibility === "visible" && Number(style.opacity) > 0 &&
+        text.width > 0 && text.height > 0 && text.left >= 0 && text.right <= document.documentElement.clientWidth &&
+        text.top >= 0 && text.bottom <= innerHeight && a.contains(hit);
+    }, requireFocus);
+    check(await tab.evaluate(() =>
+      Boolean(document.querySelector('link[href^="/assets/css/critical-hero.css"]')?.sheet) &&
+      document.querySelector("link[data-deferred-styles]")?.media === "not all"
+    ), `${path}: expected the critical sheet before theme activation`);
+    check(await contactVisible(true), `${path}: Contact must be visible and focused before theme activation at 768px`);
+    release();
+    await tab.waitForFunction(() => {
+      const link = document.querySelector("link[data-deferred-styles]");
+      return link?.media === "all" && link.sheet?.cssRules.length;
+    });
+    check(await contactVisible(true), `${path}: Contact lost visible focus after theme activation at 768px`);
+    for (let i = 0; i < 3; i++) await tab.keyboard.press("Shift+Tab");
+    check(await tab.locator('#navigation a[href="/how-askjamie-works/"]:focus').count() === 1,
+      `${path}: Shift+Tab must reach How it works via Universe and About`);
+    check(await contactVisible(false), `${path}: Contact must remain available outside the About group`);
+    await tab.keyboard.press("Escape");
+    check(await tab.locator('.nav-toggle[aria-expanded="false"]:focus').count() === 1,
+      `${path}: Escape must return focus to the menu button`);
+  } finally {
+    release();
+    await tab.close();
+  }
+}
+
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext();
 const page = await context.newPage();
@@ -104,6 +165,9 @@ try {
         .split(/\s+/).includes("sr-only"),
     "Universe failure status should remain empty and visually hidden after a successful Mermaid render"
   );
+
+  await checkContactFocus(context, universePath);
+  await checkContactFocus(context, "/lens-system/okhp3-brandguard/");
 
   const noJsContext = await browser.newContext({ javaScriptEnabled: false });
   await checkSkipLink(noJsContext, universePath, "/");

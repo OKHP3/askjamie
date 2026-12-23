@@ -8735,7 +8735,14 @@ html[data-theme="light"] .askjamie-main .site-footer h4 { color: var(--color-fg)
 }
 @media (max-width: 768px) {
   .askjamie-main .askjamie-hero-copy { padding-inline: 0; }
-  .askjamie-main .primary-nav .submenu { min-width: 0; }
+  /* At 768px the shared desktop dropdown also matches. Keep About in the mobile menu. */
+  .askjamie-main .primary-nav .submenu {
+    min-width: 0;
+    position: static;
+    display: block;
+    background: transparent;
+    box-shadow: none;
+  }
   .askjamie-main .primary-nav ul { align-items: stretch; }
   .askjamie-main .primary-nav li { width: 100%; }
   .askjamie-main .primary-nav a {
