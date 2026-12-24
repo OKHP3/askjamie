@@ -123,6 +123,61 @@ async function checkContactFocus(context, path) {
   }
 }
 
+// Search takes focus out of the About dropdown. Closing it should restore
+// the saved link, or the menu button if a resize collapsed navigation.
+async function checkSearchReturn(context) {
+  const tab = await context.newPage();
+  const press = (key) => tab.keyboard.press(key);
+  const contact = tab.locator('#navigation .submenu a[href="/contact/"]');
+  const toggle = tab.locator(".nav-toggle");
+  const openSearch = async (key) => {
+    await press(key);
+    await waitFor(tab.locator(".okh-search-input:focus"), { state: "visible", timeout: 3000 },
+      "/", "Search did not take focus");
+  };
+  try {
+    await tab.setViewportSize({ width: 1280, height: 960 });
+    await tab.goto(baseUrl, { waitUntil: "load" });
+    await tab.locator('#navigation a[href="/about/"]').focus();
+    await press("Tab");
+    await press("Tab");
+    check(await contact.evaluate((a) => a.matches(":focus-visible")), "Tab must reach Contact before Search");
+    await openSearch("ControlOrMeta+k");
+    await press("Escape");
+    check(await contact.evaluate((a) => a.matches(":focus-visible")), "Search must return focus to desktop Contact");
+    await press("Tab");
+    check(await tab.locator('#navigation a[href="/legal/"]:focus-visible').count() === 1,
+      "Tab after closing Search from Contact must reach Legal");
+
+    await tab.setViewportSize({ width: 768, height: 960 });
+    await tab.locator("#navigation[inert]").waitFor({ state: "attached" });
+    await toggle.press("Enter");
+    await tab.locator("#navigation a:focus").waitFor({ state: "visible" });
+    await contact.focus();
+    await openSearch("/");
+    await press("Escape");
+    check(await contact.evaluate((a) => a.matches(":focus-visible")), "First Escape must return to mobile Contact");
+    await press("Escape");
+    check(await toggle.evaluate((b) => b.matches(':focus[aria-expanded="false"]')),
+      "Second Escape must close navigation and focus the menu button");
+
+    await openSearch("/");
+    await tab.setViewportSize({ width: 769, height: 960 });
+    await tab.locator("#navigation:not([inert])").waitFor({ state: "attached" });
+    await press("Escape");
+    check(await tab.locator(".okh-search-trigger:focus-visible").count() === 1,
+      "Search must recover focus when its menu button disappears");
+    await tab.locator('#navigation a[href="/about/"]').focus();
+    await openSearch("/");
+    await tab.setViewportSize({ width: 768, height: 960 });
+    await tab.locator("#navigation[inert]").waitFor({ state: "attached" });
+    await tab.locator(".okh-search-close").click();
+    check(await toggle.evaluate((b) => b.matches(":focus")), "Closing Search must avoid collapsed navigation");
+  } finally {
+    await tab.close();
+  }
+}
+
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext();
 const page = await context.newPage();
@@ -168,6 +223,7 @@ try {
 
   await checkContactFocus(context, universePath);
   await checkContactFocus(context, "/lens-system/okhp3-brandguard/");
+  await checkSearchReturn(context);
 
   const noJsContext = await browser.newContext({ javaScriptEnabled: false });
   await checkSkipLink(noJsContext, universePath, "/");
@@ -296,6 +352,7 @@ try {
     "Search overlay did not open"
   );
   await page.keyboard.press("Escape");
+  check(await searchTrigger.evaluate((button) => button.matches(":focus")), "Search must return to its opener");
 
   // Exercise a formerly blocking app page and prove the brand module runs
   // once, after the app, through its fingerprinted dynamic import.
