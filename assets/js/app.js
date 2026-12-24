@@ -112,6 +112,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && navWasOpen && mobileNavQuery.matches) {
+        // Let Search handle the first Escape regardless of listener order.
+        if (body.classList.contains("askjamie-main") &&
+            (event.defaultPrevented || document.querySelector('.okh-search-overlay[data-open="true"]'))) return;
         event.preventDefault();
         setNavOpen(false, true);
       }
@@ -1013,12 +1016,30 @@ document.addEventListener("DOMContentLoaded", () => {
         if (overlay.dataset.open === "true") input.focus();
       }, 30);
     }
+    function restoreSearchFocus(opener) {
+      if (document.body.classList.contains("askjamie-main")) {
+        // A resize can hide either the navigation or its mobile toggle.
+        if (opener.closest("#navigation[inert]")) {
+          document.querySelector('.nav-toggle[aria-controls="navigation"]')?.focus();
+          return;
+        }
+        if (opener.matches(".nav-toggle") && !opener.getClientRects().length) {
+          document.querySelector(".okh-search-trigger")?.focus();
+          return;
+        }
+        // Restore :focus-within before trying to focus a hidden dropdown link.
+        if (opener.closest("#navigation .submenu") && !opener.getClientRects().length) {
+          opener.closest(".has-submenu")?.querySelector(":scope > a")?.focus({ preventScroll: true });
+        }
+      }
+      opener.focus();
+    }
     function close() {
       clearTimeout(focusTimer);
       overlay.dataset.open = "false";
       document.documentElement.style.overflow = "";
       if (lastFocus && typeof lastFocus.focus === "function") {
-        try { lastFocus.focus(); } catch (e) { /* ignore */ }
+        try { restoreSearchFocus(lastFocus); } catch (e) { /* ignore */ }
       }
       lastFocus = null;
     }
