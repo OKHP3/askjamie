@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # Claude instructions for AskJamie
 
 Use the repository root [AGENTS.md](AGENTS.md) as the canonical project guide.
