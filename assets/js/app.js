@@ -1202,6 +1202,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function normalizeCategory(category) {
+      // The category buttons are unavailable until the index has loaded.
+      if (isAskJamie && !indexLoaded) return category;
       if (!cats || category === "all") return "all";
       return Array.from(cats.querySelectorAll("button")).some((button) =>
         button.getAttribute("data-cat") === category
@@ -1317,16 +1319,24 @@ document.addEventListener("DOMContentLoaded", () => {
         indexLoaded = true;
         entries = d;
         const initial = readQueryFromURL();
-        input.value = initial.q;
+        // AskJamie already seeded the field. Edits made during loading take priority.
+        if (!isAskJamie) input.value = initial.q;
         activeCategory = initial.category || "all";
         buildCategoryChips();
         activeCategory = normalizeCategory(activeCategory);
         syncCategoryButtons();
-        input.focus();
+        // Loading the index must not move typing out of a dialog or steal link focus.
+        if (!isAskJamie || (document.activeElement === document.body &&
+            !document.querySelector('.okh-search-overlay[data-open="true"]'))) {
+          input.focus();
+        }
         render();
       }).catch(setIndexLoadError);
     }
-    input.value = readQueryFromURL().q;
+    // The field is editable before the deferred script runs.
+    const initialState = readQueryFromURL();
+    if (!isAskJamie || !input.value) input.value = initialState.q;
+    if (isAskJamie) activeCategory = initialState.category;
     initialize(false);
 
     input.addEventListener("input", () => {
