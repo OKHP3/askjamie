@@ -178,6 +178,62 @@ async function checkSearchReturn(context) {
   }
 }
 
+// A visitor can use the page before the deferred script or the index arrives.
+async function checkSearchStartup(context, action) {
+  const tab = await context.newPage();
+  const field = tab.locator("#search-page-input");
+  const link = tab.locator('a.site-specials-link[href="/whats-next/"]');
+  const holdScript = action === "type";
+  const resource = holdScript ? "/assets/js/app.js" : "/assets/data/search-index.json";
+  const url = new URL("/search/", baseUrl);
+  if (action === "filter") url.searchParams.set("cat", "Lens System");
+  let release;
+  const pending = new Promise((resolve) => { release = resolve; });
+  try {
+    await tab.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin !== new URL(baseUrl).origin) return route.abort();
+      if (url.pathname === resource) await pending;
+      await route.continue();
+    });
+    const requested = tab.waitForRequest((r) => new URL(r.url()).pathname === resource);
+    await Promise.all([requested, tab.goto(url.href, { waitUntil: "commit" })]);
+    if (holdScript || action === "filter") {
+      await field.fill("Lens");
+    } else {
+      await link.focus();
+      if (action === "dialog") {
+        await tab.keyboard.press("ControlOrMeta+k");
+        await tab.locator(".okh-search-input:focus").waitFor({ state: "visible" });
+      }
+    }
+    release();
+    await tab.locator("#search-categories button").first().waitFor({ state: "attached" });
+    if (holdScript || action === "filter") {
+      check(await field.inputValue() === "Lens" && await tab.locator("#search-results a").count() > 0,
+        `Search must retain early input and show matching results after ${action}`);
+      if (action === "filter") {
+        check(new URL(tab.url()).searchParams.get("cat") === "Lens System" &&
+          await tab.locator('#search-categories [data-cat="Lens System"][aria-pressed="true"]').count() === 1,
+          "Editing while the index loads must preserve the requested category");
+      }
+      return;
+    }
+    if (action === "dialog") {
+      await tab.keyboard.type("Lens");
+      check(await tab.locator(".okh-search-input").inputValue() === "Lens" &&
+        await field.inputValue() === "" && !new URL(tab.url()).searchParams.has("q"),
+        "The Search dialog must keep typing out of the background page and URL");
+      await tab.keyboard.press("Escape");
+    }
+    check(await link.evaluate((a) => a.matches(":focus")),
+      `Search must leave focus on the update link after ${action === "dialog" ? "Escape" : "index load"}`);
+  } finally {
+    release();
+    await tab.close();
+  }
+}
+
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext();
 const page = await context.newPage();
@@ -224,6 +280,7 @@ try {
   await checkContactFocus(context, universePath);
   await checkContactFocus(context, "/lens-system/okhp3-brandguard/");
   await checkSearchReturn(context);
+  for (const action of ["link", "dialog", "type", "filter"]) await checkSearchStartup(context, action);
 
   const noJsContext = await browser.newContext({ javaScriptEnabled: false });
   await checkSkipLink(noJsContext, universePath, "/");
