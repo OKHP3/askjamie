@@ -1019,7 +1019,66 @@ const assertForcedColorsPageMapControls = async (group, mapIndex) => {
   return linksEvidence;
 };
 
+// An aborted connection does not produce the empty sheet seen on HTTP 503.
+// Hold one response until the other resource's DOM event proves the order.
+const checkThemeRequestOrder = async ({ early, abort }) => {
+  const page = await browser.newPage({ viewport: { width: 769, height: 1024 } });
+  try {
+    await page.addInitScript(() => {
+      window.themeEvents = [];
+      for (const type of ["load", "error"]) {
+        document.addEventListener(type, ({ target }) => {
+          if (target.matches?.("link[data-deferred-styles]")) window.themeEvents.push(type);
+          if (target.matches?.('script[src^="/assets/js/deferred-fonts.js"]')) {
+            window.themeEvents.push(`loader-${type}`);
+          }
+        }, true);
+      }
+    });
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route("**/assets/js/deferred-fonts.js*", async route => {
+      if (early) await gate;
+      await route.continue();
+    });
+    await page.route("**/assets/css/theme.css*", async route => {
+      if (!early) await gate;
+      if (abort) await route.abort("failed");
+      else await route.continue();
+    });
+    await page.goto(`${base}/universe/`, { waitUntil: "commit" });
+    const notice = page.locator("#universe-theme-status");
+    try {
+      await page.waitForFunction(() => window.themeEvents?.length, null, { timeout: 10000 });
+      if (!early) assert.equal(await notice.isHidden(), true, "A pending theme is not a failure");
+    } finally {
+      release();
+    }
+    await page.waitForFunction(() => window.themeEvents.length === 2, null, { timeout: 10000 });
+    const outcome = abort ? "error" : "load";
+    assert.deepEqual(await page.evaluate(() => window.themeEvents),
+      early ? [outcome, "loader-load"] : ["loader-load", outcome]);
+    assert.equal(await notice.isVisible(), abort, `Unexpected warning for ${early ? "early" : "late"} ${outcome}`);
+    if (abort) {
+      assert.match(await notice.innerText(), /visual theme could not load/i);
+      const first = page.locator(".universe-map-group").first();
+      await first.locator("summary").press("Enter");
+      const focusedLink = first.locator("a[data-universe-node]:focus");
+      // The diagram referral link precedes the ordinary page links.
+      for (let i = 0; i < 4 && !await focusedLink.isVisible(); i++) {
+        await page.keyboard.press("Tab");
+      }
+      assert.ok(await focusedLink.isVisible(), "Tab must reach an ordinary page link");
+    }
+  } finally {
+    await page.close();
+  }
+};
+
 try {
+  await checkThemeRequestOrder({ early: true, abort: true });
+  await checkThemeRequestOrder({ early: false, abort: true });
+  await checkThemeRequestOrder({ early: false, abort: false });
   const report = await (await fetch(`${base}/assets/data/universe-map.json`)).json();
   const fontPanPage = await browser.newPage({
     viewport: { width: 320, height: 900 },
