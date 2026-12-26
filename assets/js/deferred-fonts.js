@@ -16,24 +16,26 @@ if (isUniversePage) {
   const themeFailureNotice = document.querySelector("#universe-theme-status");
   if (universeThemeLink && themeFailureNotice) {
     const showThemeFailureNotice = () => {
+      if (!themeFailureNotice.hidden) return;
       themeFailureNotice.textContent =
         "The page’s visual theme could not load. The page-map links and keyboard controls are still available.";
       themeFailureNotice.hidden = false;
     };
     universeThemeLink.addEventListener("error", showThemeFailureNotice, { once: true });
 
-    // Browsers may fetch a stylesheet before deferred scripts execute, even
-    // while its media is disabled. If that request already failed, its error
-    // event is gone; an empty same-origin sheet distinguishes it from a load
-    // still in progress and lets the notice appear immediately.
+    // The request can finish before this listener runs. Chromium leaves an
+    // empty sheet on HTTP 503 and an unreadable one on a network abort.
+    // The anonymous CORS request rules out a successful opaque redirect.
+    // A pending link has no sheet yet. Leave it to the error listener.
     try {
       if (universeThemeLink.sheet &&
           universeThemeLink.sheet.cssRules.length === 0) {
         showThemeFailureNotice();
       }
-    } catch {
-      // The theme URL is local, but retain the load/error listener if the
-      // browser does not permit inspecting the stylesheet.
+    } catch (error) {
+      if (error.name === "SecurityError" && universeThemeLink.crossOrigin === "anonymous") {
+        showThemeFailureNotice();
+      }
     }
   }
 }
