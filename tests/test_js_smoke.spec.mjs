@@ -62,6 +62,29 @@ async function checkSkipLink(context, path, firstHref) {
   }
 }
 
+async function checkContactNotice(context) {
+  const tab = await context.newPage();
+  const path = "/contact/";
+  try {
+    await tab.goto(`${baseUrl}${path}`, { waitUntil: "load" });
+    const notice = tab.locator(".capability-transition");
+    await notice.getByRole("link", { name: "Read the transition update" }).focus();
+    await tab.keyboard.press("Tab");
+    const talk = notice.getByRole("link", { name: "Talk with Jamie" });
+    if (!await talk.evaluate((link) => link.matches(":focus-visible") && link.origin === location.origin)) {
+      throw new Error("Contact notice: Tab should reach the local Talk with Jamie link");
+    }
+    await tab.keyboard.press("Enter");
+    await waitFor(tab.locator("section#reach-out:target"), { state: "attached", timeout: 3000 },
+      path, "Talk with Jamie did not target the direct contact section");
+    await tab.keyboard.press("Tab");
+    check(await tab.locator('#reach-out a[href^="mailto:"]:focus-visible').isVisible(),
+      "Contact notice: the next Tab should reach the email link");
+  } finally {
+    await tab.close();
+  }
+}
+
 // At 768px the shared desktop dropdown and the mobile menu both match.
 // Hold the stylesheet response so a fast connection cannot skip the first check.
 async function checkContactFocus(context, path) {
@@ -283,6 +306,8 @@ try {
   for (const action of ["link", "dialog", "type", "filter"]) await checkSearchStartup(context, action);
 
   const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+  await checkContactNotice(context);
+  await checkContactNotice(noJsContext);
   await checkSkipLink(noJsContext, universePath, "/");
   await checkSkipLink(noJsContext, "/lens-system/okhp3-brandguard/", "/whats-next/");
   const noJsPage = await noJsContext.newPage();
