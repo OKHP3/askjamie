@@ -3,7 +3,7 @@
     "node": "24.22.1"
   },
   "devDependencies": {
-    "lighthouse": "13.9.0",
+    "lighthouse": "13.9.1",
     "playwright": "1.66.1"
   },
   "scripts": {
