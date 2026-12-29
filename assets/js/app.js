@@ -913,6 +913,8 @@ document.addEventListener("DOMContentLoaded", () => {
       setActive(index);
       results[Math.min(index, results.length - 1)].focus();
     }
+    // Enter in the AskJamie search field follows the top result, even after browsing links.
+    if (isAskJamie) input.addEventListener("focus", () => setActive(0));
     input.addEventListener("keydown", event => {
       if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -921,7 +923,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (document.activeElement === input) {
           if (event.key === "ArrowDown") {
             focusResult(0);
-            if (links().length > 1) setActive(1);
+            if (!isAskJamie && links().length > 1) setActive(1);
           } else {
             focusResult(current > 0 ? current - 1 : links().length - 1);
           }
