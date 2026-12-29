@@ -257,6 +257,44 @@ async function checkSearchStartup(context, action) {
   }
 }
 
+async function checkSearchResults(context, overlay) {
+  const tab = await context.newPage();
+  const path = overlay ? "/" : "/search/";
+  const field = tab.locator(overlay ? ".okh-search-input" : "#search-page-input");
+  const results = tab.locator(overlay ? ".okh-search-results a.okh-search-result" : "#search-results a.okh-search-result");
+  try {
+    await tab.goto(new URL(path, baseUrl).href, { waitUntil: "load" });
+    if (overlay) await tab.keyboard.press("ControlOrMeta+k");
+    await waitFor(tab.locator(overlay ? ".okh-search-input:focus" : "#search-page-input:focus"),
+      { state: "visible", timeout: 5000 }, path, "Search field did not take focus");
+    await field.fill("enterprise");
+    await waitFor(results.nth(1), { state: "visible", timeout: 5000 }, path, "Expected multiple results");
+    const first = await results.first().evaluate((link) => link.href);
+    if (new URL(first).origin !== new URL(baseUrl).origin) throw new Error("Expected a local Search result");
+    const checkSelection = async (index) => {
+      const matches = await results.evaluateAll((links, i) =>
+        links[i].matches(":focus-visible") &&
+        links.every((link, j) => (link.dataset.active === "true") === (i === j)), index);
+      check(matches, `${path}: only the focused Search result ${index + 1} should be highlighted`);
+    };
+
+    await tab.keyboard.press("ArrowDown");
+    await checkSelection(0);
+    await tab.keyboard.press("ArrowDown");
+    await checkSelection(1);
+    await field.focus();
+    check(await results.first().getAttribute("data-active") === "true",
+      `${path}: returning to the Search field should restore the top result`);
+    await tab.keyboard.press("ArrowDown");
+    await tab.keyboard.press("ArrowUp");
+    check(await field.evaluate((input) => input.matches(":focus")), `${path}: ArrowUp should return to Search`);
+    await tab.keyboard.press("Enter");
+    await tab.waitForURL(first, { waitUntil: "commit", timeout: 5000 });
+  } finally {
+    await tab.close();
+  }
+}
+
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext();
 const page = await context.newPage();
@@ -303,6 +341,8 @@ try {
   await checkContactFocus(context, universePath);
   await checkContactFocus(context, "/lens-system/okhp3-brandguard/");
   await checkSearchReturn(context);
+  await checkSearchResults(context, false);
+  await checkSearchResults(context, true);
   for (const action of ["link", "dialog", "type", "filter"]) await checkSearchStartup(context, action);
 
   const noJsContext = await browser.newContext({ javaScriptEnabled: false });
