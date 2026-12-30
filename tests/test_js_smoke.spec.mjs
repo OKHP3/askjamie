@@ -62,6 +62,28 @@ async function checkSkipLink(context, path, firstHref) {
   }
 }
 
+async function checkNextChapter(context) {
+  const tab = await context.newPage();
+  const path = "/whats-next/";
+  try {
+    await tab.goto(`${baseUrl}${path}`, { waitUntil: "load" });
+    let reloaded = false;
+    tab.on("request", (request) => {
+      if (request.isNavigationRequest() && request.frame() === tab.mainFrame()) reloaded = true;
+    });
+    await tab.locator(".site-specials-link").press("Enter");
+    await waitFor(tab.locator("h2#era-heading:target:focus"), { state: "visible", timeout: 3000 },
+      path, "Next chapter should focus the transition story");
+    check(!reloaded, "Next chapter should keep the current document");
+    await tab.keyboard.press("Tab");
+    check(await tab.locator(".capability-transition-story a[href]").first().evaluate(
+      (link) => link.matches(":focus-visible")
+    ), "Next chapter: Tab should continue to the first link in the story");
+  } finally {
+    await tab.close();
+  }
+}
+
 async function checkContactNotice(context) {
   const tab = await context.newPage();
   const path = "/contact/";
@@ -346,6 +368,8 @@ try {
   for (const action of ["link", "dialog", "type", "filter"]) await checkSearchStartup(context, action);
 
   const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+  await checkNextChapter(context);
+  await checkNextChapter(noJsContext);
   await checkContactNotice(context);
   await checkContactNotice(noJsContext);
   await checkSkipLink(noJsContext, universePath, "/");
