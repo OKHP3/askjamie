@@ -62,6 +62,37 @@ async function checkSkipLink(context, path, firstHref) {
   }
 }
 
+async function checkNextChapter(context) {
+  const tab = await context.newPage();
+  const path = "/whats-next/?from=portfolio";
+  try {
+    // At the first desktop width, the sticky navigation wraps above the story.
+    await tab.setViewportSize({ width: 769, height: 900 });
+    await tab.emulateMedia({ reducedMotion: "reduce" });
+    await tab.goto(`${baseUrl}${path}`, { waitUntil: "load" });
+    let reloaded = false;
+    tab.on("request", (request) => {
+      if (request.isNavigationRequest() && request.frame() === tab.mainFrame()) reloaded = true;
+    });
+    await tab.locator(".site-specials-link").press("Enter");
+    await waitFor(tab.locator("#transition-story:focus"), { state: "visible", timeout: 3000 },
+      path, "Next chapter should focus the transition story");
+    check(!reloaded && tab.url() === `${baseUrl}${path}#transition-story`,
+      "Next chapter should keep the current document and query");
+    check(await tab.locator("#era-heading").evaluate((heading) => {
+      const box = heading.getBoundingClientRect();
+      return box.top >= document.querySelector(".site-header").getBoundingClientRect().bottom &&
+        box.bottom <= innerHeight;
+    }), "Next chapter should show the story heading below the sticky header");
+    await tab.keyboard.press("Tab");
+    check(await tab.locator("#transition-story a[href]").first().evaluate(
+      (link) => link.matches(":focus-visible")
+    ), "Next chapter: Tab should continue to the first link in the story");
+  } finally {
+    await tab.close();
+  }
+}
+
 async function checkContactNotice(context) {
   const tab = await context.newPage();
   const path = "/contact/";
@@ -346,6 +377,8 @@ try {
   for (const action of ["link", "dialog", "type", "filter"]) await checkSearchStartup(context, action);
 
   const noJsContext = await browser.newContext({ javaScriptEnabled: false });
+  await checkNextChapter(context);
+  await checkNextChapter(noJsContext);
   await checkContactNotice(context);
   await checkContactNotice(noJsContext);
   await checkSkipLink(noJsContext, universePath, "/");
