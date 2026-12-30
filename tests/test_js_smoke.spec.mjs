@@ -64,7 +64,7 @@ async function checkSkipLink(context, path, firstHref) {
 
 async function checkNextChapter(context) {
   const tab = await context.newPage();
-  const path = "/whats-next/";
+  const path = "/whats-next/?from=portfolio";
   try {
     await tab.goto(`${baseUrl}${path}`, { waitUntil: "load" });
     let reloaded = false;
@@ -72,9 +72,10 @@ async function checkNextChapter(context) {
       if (request.isNavigationRequest() && request.frame() === tab.mainFrame()) reloaded = true;
     });
     await tab.locator(".site-specials-link").press("Enter");
-    await waitFor(tab.locator("h2#era-heading:target:focus"), { state: "visible", timeout: 3000 },
+    await waitFor(tab.locator("h2#era-heading:focus"), { state: "visible", timeout: 3000 },
       path, "Next chapter should focus the transition story");
-    check(!reloaded, "Next chapter should keep the current document");
+    check(!reloaded && tab.url() === `${baseUrl}${path}#era-heading`,
+      "Next chapter should keep the current document and query");
     await tab.keyboard.press("Tab");
     check(await tab.locator(".capability-transition-story a[href]").first().evaluate(
       (link) => link.matches(":focus-visible")
