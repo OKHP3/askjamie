@@ -464,6 +464,8 @@ artifact boundary. No Replit publication is implied by the local preview.
   restructure the sentence.
 - Avoid filler claims such as "seamlessly," "robust," "powerful," and
   "effortlessly." Keep intentional short paragraphs intact.
+- Edit `theme.css` in OverKill Hill only. The copy here comes from
+  `scripts/sync-theme-css.py`, and a test fails when it was changed locally.
 - Keep one canonical stylesheet in `assets/css/theme.css`. Do not add page
   style blocks or new component stylesheets without explicit approval.
 - Keep browser-served JavaScript in `assets/js/`. Keep maintenance tooling in

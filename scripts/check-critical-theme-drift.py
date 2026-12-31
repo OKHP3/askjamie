@@ -186,7 +186,7 @@ CONTRACTS = (
     Contract(
         "BrandGuard mobile breadcrumb width reservation",
         ".askjamie-brandguard-page .askjamie-breadcrumb .breadcrumb-label",
-        (".askjamie-brandguard-page .askjamie-breadcrumb .breadcrumb-label",),
+        (":where(.askjamie-main).askjamie-brandguard-page .askjamie-breadcrumb .breadcrumb-label",),
         ("min-width",),
         ("min-width",),
     ),
@@ -249,14 +249,14 @@ CONTRACTS = (
     Contract(
         "Mermaid scroll reservation",
         ".askjamie-main .askjamie-hero--universe .mermaid-scroll-wrap",
-        (".askjamie-hero--universe .mermaid-scroll-wrap",),
+        (".askjamie-main .askjamie-hero--universe .mermaid-scroll-wrap",),
         ("min-height",),
         ("min-height",),
     ),
     Contract(
         "Mermaid loading reservation",
         ".askjamie-main .askjamie-mermaid-shell .mermaid:not([data-universe-ready=\"1\"])",
-        (".askjamie-main .askjamie-mermaid-shell .mermaid:not([data-universe-ready=\"1\"])",),
+        (".askjamie-main .askjamie-mermaid-shell .mermaid:where(:not(svg)):not([data-universe-ready=\"1\"])",),
         ("visibility", "font-size", "min-height"),
         ("visibility", "font-size", "min-height"),
     ),

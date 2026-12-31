@@ -12,6 +12,11 @@ All notable changes to the **AskJamie™** public repository are recorded here.
   something a visitor could build today.
 - Stopped the daily GPT link probe. It still runs on demand, but a 200 response
   no longer means that a visitor can open the GPT.
+- `theme.css` is now the same file as on OverKill Hill. The site looks the same, except that a menu taller than the
+  window can be scrolled, long items in the mobile menu can wrap, and at exactly 768 px the mobile menu lists its
+  sub-items. Edit the file in OverKill Hill; `scripts/sync-theme-css.py` and a weekly workflow bring changes here.
+- BrandGuard pages carry `data-brandguard-fonts="google"` on the `<html>` tag. It keeps the line reservations that go
+  with Google Fonts, and keeps the shared file's local font policy off these pages.
 
 ## [1.2] — 2026-05-27 — Documentation refresh & portfolio-fit audit (Task #16)
 
