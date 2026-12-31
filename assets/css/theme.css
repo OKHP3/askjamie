@@ -5531,8 +5531,15 @@ sentinel artwork used on this error page, we override two rules:
   border: 1px solid var(--color-border-subtle);
 }
 
+/* Wide entries set their own width, so their text stays near 12px. */
 .diagram-embed-wrap .mermaid:where(:not(svg)) {
-  min-width: 480px;
+  min-width: var(--diagram-min, 560px);
+}
+.diagram-card--embed { container-type: inline-size; }
+@container (min-width: 593px) { .diagram-scroll-hint--tall { display: none; } }
+@media print {
+  .diagram-embed-wrap { overflow: visible; }
+  .diagram-embed-wrap .mermaid:where(:not(svg)) { min-width: 0; }
 }
 
 .heat-poll-box {

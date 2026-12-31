@@ -323,6 +323,9 @@ function renderOne(node) {
   if (node.dataset.mermaidRendered === "1") return;
   node.dataset.mermaidRendered = "1";
   addAccessibleAlternative(node, diagrams.indexOf(node));
+  // The browser parses a <br/> in the source, and textContent drops it, which
+  // joins the words on both sides. Put it back as text for Mermaid.
+  node.querySelectorAll("br").forEach((br) => br.replaceWith("<br/>"));
   if (usesClickableLinks) {
     node.textContent = sanitizeClickableLinks(node.textContent);
   }
@@ -335,11 +338,29 @@ function renderOne(node) {
       mermaidRenderQueue = rendering.catch(() => {});
       return rendering;
     })
-    .then(() => enhanceMermaidLinks(node))
+    .then(() => {
+      enhanceMermaidLinks(node);
+      showFirstNode(node);
+    })
     .catch((err) => {
       showUniverseRenderFailure(node);
       console.warn("[mermaid-init] render error:", err);
     });
+}
+
+// A top-down diagram starts in the middle, so a narrow scroll panel would open
+// on empty space. Start it at the topmost box unless the reader has moved it.
+function showFirstNode(node) {
+  const panel = node.closest?.(".diagram-embed-wrap, .mermaid-scroll-wrap");
+  const svg = panel && node.querySelector("svg");
+  if (!svg || panel.scrollLeft || panel.scrollWidth <= panel.clientWidth) return;
+  if (svg.clientHeight < svg.clientWidth) return;
+  const [first] = [...svg.querySelectorAll("g.node")]
+    .map((shape) => shape.getBoundingClientRect())
+    .sort((one, two) => one.top - two.top);
+  if (!first) return;
+  const middle = first.left + first.width / 2 - panel.getBoundingClientRect().left;
+  panel.scrollLeft = middle - panel.clientWidth / 2;
 }
 
 function scheduleRender(node) {
