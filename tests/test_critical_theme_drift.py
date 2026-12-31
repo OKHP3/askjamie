@@ -54,12 +54,12 @@ def test_brandguard_mobile_breadcrumb_matches_critical_geometry_fallback():
     )
 
     assert drift._last_value(critical, selector, "max-width") == "7.5rem"
-    assert drift._last_value(theme, selector, "max-width") == "7.5rem"
+    assert drift._last_value(theme, ".askjamie-main" + selector, "max-width") == "7.5rem"
     assert drift._last_value(critical, crumb_selector, "margin-bottom") == "0"
-    assert drift._last_value(theme, crumb_selector, "margin-bottom") == "0"
+    assert drift._last_value(theme, ".askjamie-main" + crumb_selector, "margin-bottom") == "0"
     label_selector = ".askjamie-brandguard-page .askjamie-breadcrumb .breadcrumb-label"
     assert drift._last_value(critical, label_selector, "min-width") == "15.25rem"
-    assert drift._last_value(theme, label_selector, "min-width") == "15.25rem"
+    assert drift._last_value(theme, ":where(.askjamie-main)" + label_selector, "min-width") == "15.25rem"
 
 
 def test_brandguard_breadcrumb_typography_and_vertical_rhythm_match():
