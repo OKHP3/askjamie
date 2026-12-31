@@ -145,6 +145,12 @@ uses development tools, and GitHub Actions prepares an allowlisted artifact
 before publication. See `assets/docs/project-scorecard.md` for commands and
 current evidence limitations.
 
+## Where this fits
+
+This repository is the public AskJamie site. New AskJamie capabilities start in **AskJamie FoundRy**, the local workbench where assistants, decision guides and workflows are shaped and tested. Its [feature page](https://askjamie.bot/found-ry/) explains what it does.
+
+[AskJamie Concierge](https://github.com/OKHP3/askjamie-concierge) is a separate app. Describe a task, and it recommends an agent skill from its own small reviewed catalog and explains how to install it. [Skillz](https://github.com/OKHP3/skillz) is the full skill catalog that every OverKill Hill P³ project shares.
+
 ## Explore
 
 - **Website:** [https://askjamie.bot](https://askjamie.bot)
