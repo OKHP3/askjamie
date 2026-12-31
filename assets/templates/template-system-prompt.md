@@ -158,7 +158,7 @@ Start from the source page for that Page Type. Apply these rules in order:
 - Page-specific `<img>` alt → `[[IMAGE-ALT]]`
 - Any other page-specific value: invent a SCREAMING-KEBAB-CASE token name
   that describes what the value is, e.g. `[[TOOL-TAGLINE]]`,
-  `[[PROJECT-NUMBER]]`, `[[GPT-URL]]`.
+  `[[PROJECT-NUMBER]]`.
 
 **Token rules:**
 - Always `[[UPPERCASE-KEBAB-CASE]]` — double bracket open, double bracket
