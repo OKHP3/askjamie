@@ -61,10 +61,10 @@ jobs:
           if [ "$found" -eq 0 ]; then
             git fetch --quiet origin "$BRANCH"
             old="$(git rev-parse FETCH_HEAD)"
-            if git diff --cached --quiet FETCH_HEAD -- . ':!scripts/theme-css-source.json'; then
+            if git diff --cached --quiet FETCH_HEAD -- assets/css/theme.css assets/fonts; then
               echo "The branch already holds this copy."
               push=no
-            elif git log --no-merges --format=%ae FETCH_HEAD --not origin/main | grep -qv 'github-actions\[bot\]'; then
+            elif git log --no-merges --format='%ae%n%ce' FETCH_HEAD --not origin/main | grep -qv 'github-actions\[bot\]'; then
               echo "::error::$BRANCH holds commits from a person. Merge or close its pull request, then delete the branch."
               exit 1
             fi
@@ -78,14 +78,15 @@ jobs:
             echo "A person closed the pull request for this copy."
             exit 0
           fi
-          created=no
           if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
             gh pr create --draft --base main --head "$BRANCH" --title "Sync theme.css from OverKill Hill" \
               --body "Copies \`assets/css/theme.css\` from OKHP3/OverKill-Hill. The exact commit is in \`scripts/theme-css-source.json\`. Check the site in light and dark mode, on a phone and a desktop, then merge. Make stylesheet edits in OverKill Hill, not here."
-            created=yes
           fi
           # GitHub starts no checks for a pull request made with the built-in token.
-          [ "$push$created" != nono ] || exit 0
+          # A rerun starts only the ones that are missing.
+          head="$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)"
           for workflow in validate.yml; do
-            gh workflow run "$workflow" --ref "$BRANCH"
+            if [ -z "$(gh run list --workflow "$workflow" --commit "$head" --json databaseId --jq '.[].databaseId')" ]; then
+              gh workflow run "$workflow" --ref "$BRANCH"
+            fi
           done
