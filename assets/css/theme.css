@@ -9,6 +9,7 @@
    │   3. GLEE-FULLY    `.glee-main`-scoped overrides               │
    │   4. ASKJAMIE      `.askjamie-main`-scoped overrides           │
    │                                                                │
+   │  Companion apps copy the @forge-tokens block in section 1.     │
    │  Maintenance: edit here, then run                              │
    │    python3 scripts/reorg-theme-css.py --dry-run         │
    │  to verify the section a new rule lands in.                    │
@@ -25,7 +26,7 @@
    Shared layout + motion for OverKill Hill, Ask Jamie (subsite), and sibling sites.
 */
 
-/* ===== ROOT TOKENS ======================================================= */
+/* ===== ROOT TOKENS ======================================== */
 
 :root {
   /* Core palette – OverKill Hill P³ industrial stripe family */
@@ -106,6 +107,535 @@
   --transition-normal:  300ms ease;
 }
 
+/* ===== COMPANION-APP TOKENS ================================
+   The lines between the two @forge-tokens markers are copied verbatim into
+   src/styles/forge-tokens.css of each companion app. Keep both markers, keep
+   the block whole, and keep it below the first ROOT TOKENS rule. A name that
+   appears in both needs the same value. Checked by tests/test-forge-tokens.py. */
+/* @forge-tokens:start */
+/* OKH FORGE UI SYSTEM: forge-tokens.css v0.2.0
+   Shared design tokens for the OverKill Hill P3 companion apps.
+
+   SOURCE: the @forge-tokens block in assets/css/theme.css of
+   https://github.com/OKHP3/OverKill-Hill. Edit it there and nowhere else.
+   In an app, src/styles/forge-tokens.css is a derived copy of that block,
+   written by scripts/sync-forge-tokens.mjs. Never hand-edit the copy.
+
+   Default mode is LIGHT. Dark mode activates only through the .dark class on
+   the document root. Do not apply .dark on load and do not follow the system
+   color scheme by default.
+
+   Apps embedded in an iframe need their own copy, because CSS does not cross
+   the iframe boundary.
+
+   The @theme inline block at the end is for Tailwind v4. Browsers skip it on
+   the static sites, which load this block inside theme.css. */
+
+/* ─────────────────────────────────────────────────────────────────────────
+   SECTION A: RAW PALETTE TOKENS
+   Canonical brand hex values. Fixed across light and dark. Read, do not
+   override in component scope.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Core forge palette */
+  --okh-forge-bg: #f0ebe5; /* warm paper page background      */
+  --okh-forge-paper: #f6f2ee; /* lighter card surface            */
+  --okh-forge-ink: #0f172a; /* primary text / deep navy        */
+  --okh-forge-teal: #1c3a34; /* header + always-dark surfaces   */
+  --okh-forge-rust: #c46a2c; /* primary action / brand accent   */
+  --okh-forge-amber: #e6a03c; /* secondary accent / warm highlight */
+  --okh-forge-code-bg: #0f1f1c; /* code / workbench panel background */
+  --okh-forge-code-fg: #d4c9b5; /* code / workbench panel text     */
+
+  /* Header surface (always-dark, identical in light and dark mode) */
+  --forge-header-bg: var(--okh-forge-teal); /* #1c3a34 */
+  --forge-header-fg: #e5e7eb;
+  --forge-header-muted: rgba(229, 231, 235, 0.62);
+  --forge-header-border: rgba(255, 255, 255, 0.07);
+
+  /* Footer rail (always-dark, darker than header) */
+  --forge-footer-bg: #0f1a17;
+  --forge-footer-fg: rgba(229, 231, 235, 0.65);
+  --forge-footer-border: rgba(255, 255, 255, 0.08);
+
+  /* Mobile nav (always-dark, matches header tone) */
+  --forge-mobile-nav-bg: rgba(28, 58, 52, 0.97);
+  --forge-mobile-nav-border: rgba(255, 255, 255, 0.1);
+
+  /* Blueprint grid texture */
+  --forge-grid-size: 28px;
+  --forge-grid-light: rgba(0, 0, 0, 0.028);
+  --forge-grid-dark: rgba(255, 255, 255, 0.018);
+
+  /* Elevation overlays (used by hover/active utilities) */
+  --elevate-1: rgba(0, 0, 0, 0.03);
+  --elevate-2: rgba(0, 0, 0, 0.08);
+
+  /* Button / badge outline helpers */
+  --button-outline: rgba(0, 0, 0, 0.1);
+  --badge-outline: rgba(0, 0, 0, 0.05);
+  --opaque-button-border-intensity: -8;
+
+  /* Canonical Mermaid render tokens (match theme.css and the OverKill Hill P3
+     palette emitted by the Mermaid Theme Builder). Used for diagram output. */
+  --mermaid-primary-color: #111827;
+  --mermaid-primary-text-color: #e5e7eb;
+  --mermaid-text-color: #e5e7eb; /* alias: matches okhp3-forge.yaml naming */
+  --mermaid-primary-border-color: #c46a2c;
+  --mermaid-line-color: #c46a2c;
+  --mermaid-secondary-color: #181f26;
+  --mermaid-tertiary-color: #1c3a34;
+  --mermaid-cluster-bg: #0d1117;
+  --mermaid-edge-label-bg: #181f26;
+
+  /* Header-specific text tones (warm cream family for always-dark header) */
+  --forge-header-title: #e8dcc8; /* warm cream app title: warmer than header-fg */
+  --forge-header-slug: #b8aa96; /* muted warm cream for slug/code badge */
+
+  /* Legacy shorthand aliases (backward compat; prefer --okh-forge-*) */
+  --okh-teal: #1c3a34;
+  --okh-orange: #c46a2c;
+  --okh-amber: #e6a03c;
+  --okh-paper: #f6f2ee;
+}
+
+.dark {
+  --elevate-1: rgba(255, 255, 255, 0.04);
+  --elevate-2: rgba(255, 255, 255, 0.09);
+  --button-outline: rgba(255, 255, 255, 0.1);
+  --badge-outline: rgba(255, 255, 255, 0.05);
+  --opaque-button-border-intensity: 9;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   SECTION B: SEMANTIC DESIGN TOKENS (LIGHT MODE, default)
+   All HSL channel values. Derived from the raw forge palette above.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Page */
+  --background: 33 18% 94%; /* #f0ebe5  warm paper page bg */
+  --foreground: 222 47% 11%; /* #0f172a  deep navy ink */
+  --border: 30 20% 88%; /* warm subtle border */
+
+  /* Card / Popover */
+  --card: 34 35% 95%; /* #f6f2ee warm paper */
+  --card-foreground: 222 47% 11%;
+  --card-border: 30 20% 88%;
+  --popover: 34 35% 97%;
+  --popover-foreground: 222 47% 11%;
+  --popover-border: 30 20% 88%;
+
+  /* Primary: rust-orange #c46a2c */
+  --primary: 25 63% 47%;
+  --primary-foreground: 222 47% 11%;
+
+  /* Secondary / Muted / Accent */
+  --secondary: 33 28% 92%;
+  --secondary-foreground: 222 30% 20%;
+  --muted: 33 25% 91%;
+  --muted-foreground: 220 9% 35%; /* #4b5563 */
+  --accent: 25 40% 92%; /* light rust tint */
+  --accent-foreground: 25 63% 35%;
+
+  /* Sidebar */
+  --sidebar: 33 28% 93%;
+  --sidebar-foreground: 222 47% 11%;
+  --sidebar-border: 30 18% 86%;
+  --sidebar-primary: 25 63% 47%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 25 40% 92%;
+  --sidebar-accent-foreground: 25 63% 35%;
+  --sidebar-ring: 25 63% 47%;
+
+  /* System */
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 30 20% 85%;
+  --ring: 25 63% 47%; /* rust-orange focus ring */
+
+  /* Chart palette */
+  --chart-1: 25 63% 47%;
+  --chart-2: 196 90% 45%;
+  --chart-3: 38 92% 52%;
+  --chart-4: 142 72% 42%;
+  --chart-5: 330 80% 54%;
+
+  /* Typography */
+  --app-font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --app-font-display: "Alfa Slab One", Georgia, serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  /* Shape / spacing */
+  --radius: 0.75rem;
+  --spacing: 0.25rem;
+  --tracking-normal: 0em;
+
+  /* Shadow scale (light) */
+  --shadow-2xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-xs: 0 1px 3px 0 rgba(0, 0, 0, 0.06);
+  --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  --shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 6px 16px 0 rgba(0, 0, 0, 0.1), 0 3px 6px -3px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 24px 0 rgba(0, 0, 0, 0.12), 0 4px 8px -4px rgba(0, 0, 0, 0.07);
+  --shadow-xl: 0 16px 40px 0 rgba(0, 0, 0, 0.14), 0 8px 16px -8px rgba(0, 0, 0, 0.08);
+  --shadow-2xl: 0 24px 60px 0 rgba(0, 0, 0, 0.18);
+
+  /* Opaque border helpers */
+  --sidebar-primary-border: hsl(
+    from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --sidebar-accent-border: hsl(
+    from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --primary-border: hsl(
+    from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --secondary-border: hsl(
+    from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --muted-border: hsl(
+    from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --accent-border: hsl(
+    from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --destructive-border: hsl(
+    from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   SECTION C: SEMANTIC DESIGN TOKENS (DARK MODE)
+   Espresso / blueprint palette (slate-blue family, hue ~224).
+   Header and footer surfaces stay always-dark via Section A.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.dark {
+  --background: 224 30% 8%;
+  --foreground: 220 14% 92%;
+  --border: 224 20% 18%;
+
+  --card: 224 25% 11%;
+  --card-foreground: 220 14% 92%;
+  --card-border: 224 20% 18%;
+  --popover: 224 25% 11%;
+  --popover-foreground: 220 14% 92%;
+  --popover-border: 224 20% 18%;
+
+  --primary: 25 63% 58%; /* rust-orange, lifted for dark bg */
+  --primary-foreground: 222 47% 11%;
+
+  --secondary: 224 20% 16%;
+  --secondary-foreground: 220 14% 88%;
+  --muted: 224 20% 14%;
+  --muted-foreground: 220 12% 56%;
+  --accent: 25 25% 18%;
+  --accent-foreground: 25 50% 75%;
+
+  --sidebar: 224 28% 10%;
+  --sidebar-foreground: 220 14% 90%;
+  --sidebar-border: 224 20% 16%;
+  --sidebar-primary: 25 63% 58%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 25 25% 18%;
+  --sidebar-accent-foreground: 25 50% 75%;
+  --sidebar-ring: 25 63% 58%;
+
+  --destructive: 0 72% 58%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 224 20% 18%;
+  --ring: 25 63% 58%;
+
+  --chart-1: 25 63% 58%;
+  --chart-2: 196 90% 52%;
+  --chart-3: 38 92% 58%;
+  --chart-4: 142 72% 48%;
+  --chart-5: 330 80% 60%;
+
+  /* Shadow scale (dark) */
+  --shadow-2xs: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+  --shadow-xs: 0 1px 3px 0 rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.25), 0 1px 2px -1px rgba(0, 0, 0, 0.2);
+  --shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 6px 16px 0 rgba(0, 0, 0, 0.35), 0 3px 6px -3px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 10px 24px 0 rgba(0, 0, 0, 0.4), 0 4px 8px -4px rgba(0, 0, 0, 0.32);
+  --shadow-xl: 0 16px 40px 0 rgba(0, 0, 0, 0.45), 0 8px 16px -8px rgba(0, 0, 0, 0.36);
+  --shadow-2xl: 0 24px 60px 0 rgba(0, 0, 0, 0.5);
+
+  --sidebar-primary-border: hsl(
+    from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --sidebar-accent-border: hsl(
+    from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --primary-border: hsl(
+    from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --secondary-border: hsl(
+    from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --muted-border: hsl(
+    from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --accent-border: hsl(
+    from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --destructive-border: hsl(
+    from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   SECTION D: TAILWIND @THEME BRIDGE
+   Maps the CSS variables above into Tailwind's color/font/radius utilities.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --font-sans: var(--app-font-sans);
+  --font-display: var(--app-font-display);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+/* @forge-tokens:end */
+
+/* ===== SELF-HOSTED FONTS (site-wide) =====================================
+   Self-hosted 2026-09-20 to drop the fonts.googleapis.com / fonts.gstatic.com
+   round-trip: fewer external connections, one fewer render-blocking DNS/TLS
+   hop, and no per-page CSP allowance needed for those two domains. Files:
+   assets/fonts/*.woff2 (byte-identical to what Google was serving).
+   Source families: Alfa Slab One 400, DM Sans 400/500/600, JetBrains Mono 400/700.
+   Source URLs, SHA256 values, weight axes, and licenses: assets/fonts/font-provenance.md. */
+
+@font-face {
+  font-family: 'Alfa Slab One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/alfa-slab-one-400-vietnamese.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'Alfa Slab One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/alfa-slab-one-400-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Alfa Slab One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/alfa-slab-one-400-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/dm-sans-400-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/dm-sans-400-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/assets/fonts/dm-sans-400-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/assets/fonts/dm-sans-400-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/assets/fonts/dm-sans-400-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/assets/fonts/dm-sans-400-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-400-cyrillic-ext.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-400-cyrillic.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-400-greek.woff2") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-400-vietnamese.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-400-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-400-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-400-cyrillic-ext.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-400-cyrillic.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-400-greek.woff2") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-400-vietnamese.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-400-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/assets/fonts/jetbrains-mono-400-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* DM Sans and JetBrains Mono files contain variable weight axes. The same
+   binary supplies each declared weight; bold does not require a second file. */
+
 /* Optional light theme toggle */
 :root[data-theme="light"] {
   --color-bg: #eff2f5;
@@ -153,21 +683,6 @@ html {
    text tokens switch to dark values, which would make them illegible.
    These overrides keep those surfaces readable without altering the layout.
    ─────────────────────────────────────────────────────────────────────── */
-
-/* Nav links — nav header stays dark; restore light text */
-html[data-theme="light"] .primary-nav a {
-  color: rgba(229, 231, 235, 0.68);
-}
-html[data-theme="light"] .primary-nav a[aria-current="page"],
-html[data-theme="light"] .primary-nav a.is-current {
-  color: var(--okh-orange);
-}
-
-/* Desktop dropdown — gets var(--color-surface) bg (white in light mode);
-   ensure the link text is dark enough to read on white */
-html[data-theme="light"] .primary-nav .submenu a {
-  color: var(--okh-teal);
-}
 
 /* Hero eyebrow — uses var(--color-muted) inside the always-dark hero stripe area */
 html[data-theme="light"] .hero-eyebrow {
@@ -220,7 +735,7 @@ html[data-theme="light"] .okh-search-footer kbd {
 }
 
 
-/* ===== RESET & BASE ====================================================== */
+/* ===== RESET & BASE ======================================== */
 
 *,
 *::before,
@@ -295,7 +810,7 @@ button {
   font-family: inherit;
 }
 
-/* ===== UTILS & LAYOUT ==================================================== */
+/* ===== UTILS & LAYOUT ======================================== */
 
 .container {
   max-width: var(--max-width);
@@ -315,7 +830,7 @@ button {
   border-top: 1px solid var(--color-border-subtle);
 }
 
-/* ===== UTILS & LAYOUT ==================================================== */
+/* ===== UTILS & LAYOUT ======================================== */
 
 .grid {
   display: grid;
@@ -443,7 +958,7 @@ button {
    "max-width: …" patterns and keep the three sibling sites in sync.
    Both naming conventions (.mt-* and .u-mt-*) are supported so existing
    markup in any of the three repos keeps working without churn.
-================================================================================ */
+======================================== */
 
 /* Margin-top scale — short form (Glee convention) */
 .mt-075 { margin-top: 0.75rem; }
@@ -466,7 +981,7 @@ button {
 .img-fluid       { max-width: 100%; height: auto; }
 .img-constrained { max-width: 320px; width: 100%; height: auto; }
 
-/* ===== HEADER & NAV ====================================================== */
+/* ===== HEADER & NAV ======================================== */
 
 .site-header {
   position: sticky;
@@ -482,6 +997,25 @@ button {
   align-items: center;
   justify-content: space-between;
   height: 3.75rem;
+}
+
+/* Let a tall phone header scroll away instead of covering the focused content. */
+html.forge-tall-header {
+  scroll-padding-top: 1rem;
+}
+
+.forge-tall-header .site-header {
+  position: relative;
+}
+
+/* Anchor padding applies to the page below the pinned header. */
+html:not(.forge-tall-header):has(body:not(.glee-main, .askjamie-main) .site-specials--okh):has(.site-header :is(.nav-toggle, .site-specials-link):focus) {
+  scroll-padding-top: 0;
+}
+
+/* Reveal the link before native focus scrolling, and release it on blur. */
+.site-header:not(.nav-open):has(.site-specials--okh .site-specials-link:focus-visible) {
+  translate: var(--forge-announcement-shift, none);
 }
 
 /* Flex wrapper: search trigger + theme toggle, sits between nav and hamburger */
@@ -510,14 +1044,34 @@ button {
   margin: 0;
   padding: 0;
   font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+/* The header and expanded mobile menu use a dark background in both themes. */
+.primary-nav a {
+  color: var(--okh-gray);
+  font-weight: 400;
+  text-decoration: none;
+  position: relative;
+}
+
+.primary-nav > ul > li > a:where(:not(.glee-main *, .askjamie-main *)) {
+  font-weight: 500;
+}
+
+/* Glee-fully and AskJamie keep their own header look. :where() adds no
+   specificity, so these rules rank exactly as the plain selectors would. */
+.primary-nav ul:where(.glee-main *, .askjamie-main *) {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
-.primary-nav a {
+.primary-nav a:where(.glee-main *, .askjamie-main *) {
   color: var(--color-muted);
-  text-decoration: none;
-  position: relative;
+}
+
+html[data-theme="light"] .primary-nav a:where(.glee-main *, .askjamie-main *) {
+  color: rgba(229, 231, 235, 0.68);
 }
 
 .primary-nav a::after {
@@ -534,8 +1088,20 @@ button {
 /* Current / active nav link */
 .primary-nav a[aria-current="page"],
 .primary-nav a.is-current {
-  color: var(--color-accent);
+  color: var(--okh-amber);
   font-weight: 600;
+}
+
+.primary-nav a:is([aria-current="page"], .is-current):where(.glee-main *, .askjamie-main *) {
+  color: var(--color-accent);
+}
+
+html[data-theme="light"] .primary-nav a:is([aria-current="page"], .is-current):where(.glee-main *, .askjamie-main *) {
+  color: var(--okh-orange);
+}
+
+html[data-theme="light"] .primary-nav .submenu a:where(.glee-main *, .askjamie-main *) {
+  color: var(--okh-teal);
 }
 
 .primary-nav a[aria-current="page"]::after,
@@ -604,18 +1170,8 @@ button {
 }
 
 /* ========== Header: pilot-language dropdown switcher ========== */
-/* Rendered only on the four pilot routes (home, about, projects, contact)
-   and their /fr/, /de/, /es/ equivalents. English/USA is the default
-   shown on every EN page; a page's own locale flag shows once someone is
-   on a translated page. Click reveals the other options -- same
-   disclosure shape as the light/dark/system theme toggle, adapted for
-   real navigation since each option is a link to a different page
-   rather than a client-side state change.
-   Lives as its own header section: a flex sibling of nav.primary-nav
-   and .header-controls (search + display-mode switcher), never inside
-   the collapsible nav link list and never folded into the
-   search/theme-toggle cluster. The right-hand rule below is the visual
-   boundary that keeps it a distinct section from .header-controls. */
+/* The flag identifies the page locale. Keep the language links outside
+   the collapsible navigation, separated from Search and theme by a rule. */
 .site-header .lang-switch {
   position: relative;
   display: flex;
@@ -776,7 +1332,7 @@ button {
   color: #f4f7fa;
 }
 
-/* ===== BRAND HEADER VARIANTS ============================================ */
+/* ===== BRAND HEADER VARIANTS ======================================== */
 
 /* Ask Jamie + Glee share the light, paper header instead of OKH blueprint */
 
@@ -868,7 +1424,7 @@ button {
   flex: 0 0 auto;
 }
 
-/* ===== HERO – BLUEPRINT FORGE =========================================== */
+/* ===== HERO – BLUEPRINT FORGE ======================================== */
 
 .hero {
   position: relative;
@@ -963,9 +1519,9 @@ html[data-theme="light"] body:not(.glee-main):not(.askjamie-main) .hero-subline 
   box-shadow: var(--shadow-soft);
 }
 
-/* ===================================================================== */
+/* ======================================== */
 /* BRAND SIGNATURE STRIPES – HORIZONTAL DRIFT                            */
-/* ===================================================================== */
+/* ======================================== */
 
 .brand-stripes {
   position: absolute;
@@ -999,7 +1555,7 @@ html[data-theme="light"] body:not(.glee-main):not(.askjamie-main) .hero-subline 
   outline-offset: 2px;
 }
 
-/* ===== SECTION STYLES ==================================================== */
+/* ===== SECTION STYLES ======================================== */
 
 .section-header {
   margin-bottom: 2.5rem;
@@ -1080,7 +1636,7 @@ html[data-theme="light"] body:not(.glee-main):not(.askjamie-main) .hero-subline 
   margin: 0 auto 1.5rem;
 }
 
-/* ===== FOOTER ============================================================ */
+/* ===== FOOTER ======================================== */
 
 .site-footer {
   border-top: 1px solid rgba(148, 163, 184, 0.25);
@@ -1156,7 +1712,7 @@ html[data-theme="light"] body:not(.glee-main):not(.askjamie-main) .hero-subline 
   text-align: center;
 }
 
-/* ===== SCROLL REVEAL ===================================================== */
+/* ===== SCROLL REVEAL ======================================== */
 
 .reveal-on-scroll {
   opacity: 1;
@@ -1166,7 +1722,7 @@ html[data-theme="light"] body:not(.glee-main):not(.askjamie-main) .hero-subline 
 /* Content never waits on JavaScript. Only a delivered intersection starts
    this finite animation; a missing or failed controller leaves it readable. */
 @media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
-  .reveal-on-scroll.is-visible {
+  body:not(.glee-main) .reveal-on-scroll.is-visible {
     animation: scroll-reveal-in 0.5s ease;
   }
 }
@@ -1229,12 +1785,12 @@ OverKill Hill industrial stripes.
   justify-content: center;
 }
 
-/* ===================================================================== */
+/* ======================================== */
 /* GLOBAL MERMAID – DEFAULT OVERKILL HILL P³                             */
-/* ===================================================================== */
+/* ======================================== */
 
 /* Base container; used everywhere unless a subsite override applies */
-.mermaid {
+.mermaid:where(:not(svg)) {
   max-width: 100%;
   display: block;
   overflow: hidden;
@@ -1242,15 +1798,23 @@ OverKill Hill industrial stripes.
 
 /* Hide raw Mermaid code while the library processes it — prevents
    long un-wrapped text lines from blowing out page width on load */
-.mermaid:not([data-processed="true"]) {
+.mermaid:where(:not(svg)):not([data-processed="true"]) {
   visibility: hidden;
   min-height: 6rem;
 }
 
 /* Once processed, SVG is safe to show */
-.mermaid[data-processed="true"] {
+.mermaid:where(:not(svg))[data-processed="true"] {
   visibility: visible;
   overflow: visible;
+}
+
+/* Mermaid 13 output carries no author stylesheet, so reduced motion for
+   diagram internals lives here. */
+@media (prefers-reduced-motion: reduce) {
+  svg.mermaid * {
+    transition-duration: 0s !important;
+  }
 }
 
 /* Clickable affordance – applies to all brands */
@@ -1258,7 +1822,7 @@ OverKill Hill industrial stripes.
   cursor: pointer;
 }
 
-/* ===================================================================== */
+/* ======================================== */
 /* Shared secondary button variant + Glee-specific accent styling        */
 
 
@@ -1279,7 +1843,7 @@ OverKill Hill industrial stripes.
   border-radius: 20px;
 }
 
-/* ===================================================================== */
+/* ======================================== */
 
 /* Secondary button – quiet, low-contrast CTA aligned with .btn-quiet */
 .btn-secondary {
@@ -1315,9 +1879,9 @@ OverKill Hill industrial stripes.
   font-style: italic;
 }
 
-/* ============================================================
+/* ========================================
    v0.3 Visual Edition — Schedule Table
-   ============================================================ */
+   ======================================== */
 
 .schedule-table {
   width: 100%;
@@ -1341,10 +1905,10 @@ OverKill Hill industrial stripes.
   background: rgba(196, 106, 44, 0.05);
 }
 
-/* ============================================================
+/* ========================================
    Glee-fully under-construction overlay
    - Used on toolbox pages that are live-but-not-finished
-   ============================================================ */
+   ======================================== */
 
 .construction-overlay {
   position: fixed;
@@ -1415,7 +1979,7 @@ body.construction-dismissed .construction-overlay,
   pointer-events: none; /* make sure the image doesn't capture clicks either */
 }
 
-/* ===== Ko‑fi support section ========================================= */
+/* ===== Ko‑fi support section ======================================== */
 
 .ko-fi-section {
   background: #fffdfa;
@@ -1465,6 +2029,13 @@ body.construction-dismissed .construction-overlay,
 .okh-mermaid-shell .mermaid foreignObject p,
 .okh-mermaid-shell .mermaid foreignObject span {
   color: var(--mermaid-primary-text-color);
+}
+
+/* Keep Mermaid's assigned label foreground on nested HTML text. Scope this
+   correction to OKH and leave explicit inline label colors intact. */
+body:not(.askjamie-main):not(.glee-main) .mermaid foreignObject .nodeLabel :is(p, span, strong, em),
+body:not(.askjamie-main):not(.glee-main) .mermaid foreignObject .edgeLabel :is(p, span, strong, em) {
+  color: inherit;
 }
 
 /* Prompts section: h3 subtitle beneath h2 */
@@ -2280,93 +2851,8 @@ body.construction-dismissed .construction-overlay,
   font-size: 0.8rem; color: var(--color-muted, #6b7280);
   margin-top: 0.5rem; font-style: italic; padding-left: 0.5rem;
 }
-/* Story-only framing: the full creature leads, not the decorative backdrop. */
-#murderbird {
-  min-height: 0;
-  isolation: isolate;
-  background: var(--color-bg);
-  color: var(--color-fg);
-}
-
-#murderbird .hero-inner {
-  width: 100%;
-  padding: clamp(2rem, 4vw, 3.5rem) 1.5rem;
-}
-
-#murderbird .hero-grid {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(2rem, 3vw, 3rem);
-  align-items: center;
-}
-
-#murderbird .hero-visual {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 0 0 auto;
-}
-
-#murderbird .hero-visual img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 0.75rem;
-}
-
-#murderbird .hero-blueprint-bg {
-  z-index: 0;
-  opacity: 0.2;
-}
-
-#murderbird .brand-stripes {
-  z-index: 0;
-  opacity: 0.08;
-  animation: none;
-}
-
-#murderbird .hero-blueprint-bg::before,
-#murderbird .hero-blueprint-bg::after {
-  animation: none;
-}
-
-#murderbird h1,
-#murderbird .hero-tagline {
-  color: var(--color-fg);
-}
-
-#murderbird h1 {
-  font-size: clamp(2.05rem, 3.6vw, 3rem);
-}
-
-#murderbird .story-brand-name {
-  white-space: nowrap;
-}
-
-#murderbird .hero-eyebrow,
-#murderbird .hero-eyebrow a {
-  color: var(--color-muted);
-}
-
-#murderbird .btn-quiet {
-  color: var(--color-fg);
-  background: var(--color-surface);
-  border-color: var(--color-muted);
-}
-
-#murderbird a:focus-visible {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 4px;
-}
-
-@media (max-width: 1024px) {
-  #murderbird .hero-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  #murderbird .hero-visual {
-    max-width: none;
-    margin: 0;
-  }
-}
+/* Story body composition remains independent of the shared masthead. */
+#murderbird .story-brand-name { white-space: nowrap; }
 
 #the-maker .murderbird-scene,
 #the-mechanic .murderbird-scene,
@@ -2522,6 +3008,36 @@ body.construction-dismissed .construction-overlay,
 }
 .p3-meaning-card p { font-size: 0.88rem; color: var(--color-fg, #e5e7eb); margin: 0; line-height: 1.6; }
 
+/* Manifesto text accents use the theme's readable amber on both surfaces. */
+body:has(#murderbird-genesis) :is(
+  .gen-version,
+  .prompt-iteration-label,
+  .cross-link-callout .callout-label,
+  .p3-meaning-card h4,
+  .principle-number,
+  .toc-manifesto a.toc-active
+) {
+  color: var(--color-amber-text);
+}
+body:has(#murderbird-genesis) .prompt-snippet-okh::before {
+  color: var(--okh-amber);
+}
+body:has(#murderbird-genesis) .toc-section-label {
+  color: var(--color-muted);
+}
+html[data-theme="light"] #living-divider .manifesto-divider-inner {
+  background: var(--color-surface-soft);
+  border-color: var(--color-border-subtle);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+}
+/* The footer keeps its dark surface in light mode. */
+html[data-theme="light"] body:has(#murderbird-genesis) :is(.footer-built-with, .footer-copyright) {
+  color: var(--okh-gray);
+}
+html[data-theme="light"] body:has(#murderbird-genesis) .footer-built-with a {
+  color: var(--okh-amber);
+}
+
 /* OKH universe map – Mermaid diagram shell (used in universe/index.html) */
 .okh-mermaid-shell {
   margin: 0;
@@ -2529,7 +3045,7 @@ body.construction-dismissed .construction-overlay,
   max-width: 960px;
 }
 
-.okh-mermaid-shell .mermaid {
+.okh-mermaid-shell .mermaid:where(:not(svg)) {
   width: 100%;
   min-height: 22rem;
   padding: 1.25rem 1.5rem;
@@ -3331,11 +3847,6 @@ html[data-theme="light"] .pf-boundary-label--private    { color: #475569; }
   -webkit-overflow-scrolling: touch;
 }
 
-/* Keep generated page maps swipeable while their reserved shells clip vertically. */
-.askjamie-main .universe-map-generated .mermaid-scroll-wrap {
-  overflow-x: auto;
-}
-
 .mermaid-noscript {
   margin-top: 1rem;
   padding: 1rem 1.25rem;
@@ -3344,21 +3855,6 @@ html[data-theme="light"] .pf-boundary-label--private    { color: #475569; }
   background: var(--color-surface);
   color: var(--color-fg);
   line-height: 1.55;
-}
-
-.mermaid-render-status {
-  margin: 1rem 0;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 18px;
-  background: var(--color-surface);
-  color: var(--color-fg);
-  font-weight: 600;
-  line-height: 1.55;
-}
-
-.mermaid-render-status[hidden] {
-  display: none;
 }
 
 .mermaid-noscript p {
@@ -3428,8 +3924,42 @@ html[data-theme="light"] .pf-boundary-label--private    { color: #475569; }
   }
 }
 
-/* Desktop dropdown behavior */
-@media (min-width: 768px) {
+/* Desktop dropdowns follow the site theme. Mobile submenus stay inline. */
+@media (width > 768px) {
+  /* Track row height for text-only resizing. */
+  body:not(.glee-main, .askjamie-main) .site-header:has(.site-specials--okh) .container {
+    container: forge-header / size;
+    /* Reserve 23rem for navigation, allowing for scrollbars. */
+    padding-inline: clamp(8px, 50% - 11.5rem, min(1.5rem, 24px));
+    column-gap: clamp(6px, 100% - 23rem, 10px);
+  }
+
+  body:not(.glee-main, .askjamie-main) .site-header:has(.site-specials--okh) .primary-nav .has-submenu > .submenu {
+    scroll-padding-block: 1rem;
+  }
+
+  @container forge-header (width < 40rem) {
+    .logo { flex-shrink: 0; }
+    .primary-nav > ul { gap: 12px; }
+    /* Keep the dropdown and scroll anchor steady when a label wraps. */
+    .primary-nav > ul > .has-submenu { min-height: 2lh; align-content: center; }
+    .primary-nav:has(.submenu :focus-visible) { overflow-anchor: none; }
+    .primary-nav .has-submenu:nth-last-child(-n + 2) > .submenu { left: auto; right: 0; }
+    .header-controls { gap: 8px; }
+    .site-header .lang-switch { margin-right: 8px; padding-right: 8px; }
+    .site-header .lang-switch-toggle,
+    .theme-toggle { max-width: 48px; max-height: 48px; }
+    .okh-search-trigger { width: 48px; height: 48px; padding: 0; justify-content: center; }
+    .okh-search-trigger kbd,
+    .okh-search-trigger .okh-search-label { display: none; }
+  }
+
+  @container forge-header (width < 23rem) {
+    .primary-nav:has(+ .lang-switch) > ul { gap: 6px; letter-spacing: normal; }
+    .site-header .lang-switch { margin-right: 0; padding-right: 6px; }
+    .lang-switch + .header-controls > button { width: 44px; height: 44px; }
+  }
+
   .primary-nav .has-submenu > .submenu {
     position: absolute;
     top: 100%;
@@ -3437,19 +3967,38 @@ html[data-theme="light"] .pf-boundary-label--private    { color: #475569; }
     margin-top: 0;
     padding: 0.5rem 0.75rem;
     min-width: 12rem;
+    max-height: calc(100vh - 3.75rem);
+    max-height: calc(100dvh - 3.75rem);
+    overflow-y: auto;
     border-radius: 0 0 4px 4px;
-
-    /* Adjust these to match each site's header bg/shadow */
-    background-color: #ffffff;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 
     display: none;  /* hidden by default on larger screens */
     z-index: 20;
   }
 
+  /* The siblings' submenu links are dark in both schemes, so the panel stays white. */
+  .primary-nav .has-submenu > .submenu:where(.glee-main *, .askjamie-main *) {
+    background-color: #ffffff;
+  }
+
   .primary-nav .has-submenu:hover > .submenu,
-  .primary-nav .has-submenu:focus-within > .submenu {
+  .primary-nav .has-submenu:focus-within > .submenu,
+  .primary-nav .has-submenu > a[aria-expanded="true"] + .submenu:where(:not(.glee-main *, .askjamie-main *)) {
     display: block;
+  }
+
+  /* Touch browsers can keep hover or focus after the dropdown is dismissed. */
+  .primary-nav .has-submenu > a[aria-expanded="false"] + .submenu:where(:not(.glee-main *, .askjamie-main *)) {
+    display: none;
+  }
+
+  html[data-theme="light"] .primary-nav .submenu a:where(:not(.glee-main *, .askjamie-main *)) {
+    color: var(--okh-teal);
+  }
+
+  html[data-theme="light"] .primary-nav .submenu a:is([aria-current="page"], .is-current):where(:not(.glee-main *, .askjamie-main *)) {
+    color: var(--color-link-hover);
   }
 
   /* Simple caret on the About parent */
@@ -3465,7 +4014,6 @@ html[data-theme="light"] .pf-boundary-label--private    { color: #475569; }
 }
 
 /* --- Mobile: keep submenu expanded & inline --- */
-/* Adjust breakpoint to match your existing nav breakpoint if needed */
 @media (max-width: 768px) {
   .primary-nav .has-submenu {
     position: static;
@@ -3492,11 +4040,7 @@ html[data-theme="light"] .pf-boundary-label--private    { color: #475569; }
   }
 }
 
-/* Header now stays in flow (not the off-canvas nav panel) on narrow
-   viewports, so the language switcher stays visible next to the
-   hamburger -- same as the search trigger and theme toggle -- instead
-   of being buried at the bottom of the mobile nav link list. Tighten
-   its own spacing so it doesn't crowd the header-controls cluster. */
+/* Keep the language switcher beside the mobile controls when the menu closes. */
 @media (max-width: 768px) {
   .site-header .lang-switch {
     margin-right: 0.5rem;
@@ -3516,6 +4060,24 @@ html[data-theme="light"] .pf-boundary-label--private    { color: #475569; }
 }
 
 @media (max-width: 480px) {
+  /* Cap spacing around the icons so enlarged text cannot squeeze out the home link. */
+  body:not(.glee-main):not(.askjamie-main) .site-header:has(.site-specials--okh) {
+    .container { padding-inline: min(1.5rem, 24px); }
+    .logo { flex-shrink: 0; }
+    .header-controls { gap: min(0.5rem, 8px); }
+    .lang-switch-toggle,
+    .theme-toggle { max-width: 48px; max-height: 48px; }
+    .okh-search-trigger { padding-inline: min(0.75rem, 12px); }
+    .nav-toggle { padding-inline: min(0.5rem, 8px); }
+
+    /* Let stacked links wrap inside the menu without the desktop dropdown minimum. */
+    .primary-nav > ul { padding-inline: min(1.5rem, 24px); }
+    .primary-nav .submenu {
+      min-width: 0;
+      padding-left: min(1.25rem, 20px);
+    }
+  }
+
   .site-header .lang-switch {
     margin-right: 0.35rem;
     padding-right: 0.35rem;
@@ -3545,16 +4107,23 @@ html[data-theme="light"] .pf-boundary-label--private    { color: #475569; }
     position: fixed;
     inset: 3.75rem 0 auto 0;
     max-height: calc(100vh - 3.75rem);
+    max-height: calc(100dvh - 3.75rem);
     overflow-y: auto;
     background: #020617; /* default: OverKill blueprint */
     transform: translateY(-120%);
     transition: transform 0.2s ease;
   }
 
-  .primary-nav a[href] {
+  /* AskJamie: full-size touch targets in the mobile menu. */
+  .primary-nav a[href]:where(.askjamie-main *) {
     display: flex;
     align-items: center;
     min-height: 44px;
+  }
+
+  /* Clear the full panel and its top inset even in short viewports. */
+  body:not(.glee-main, .askjamie-main) .site-header:has(.site-specials--okh):not(.nav-open) .primary-nav {
+    transform: translateY(calc(-100% - 3.75rem));
   }
 
   /* Brand-specific mobile menu backgrounds */
@@ -3709,7 +4278,7 @@ html[data-theme="light"] .pf-boundary-label--private    { color: #475569; }
 @media (max-width: 600px) { .p3-meaning-box { grid-template-columns: 1fr; } }
 
 @media (max-width: 640px) {
-  .okh-mermaid-shell .mermaid {
+  .okh-mermaid-shell .mermaid:where(:not(svg)) {
     min-height: 18rem;
     padding: 1rem;
   }
@@ -3795,7 +4364,7 @@ html[data-theme="light"] body:not(.glee-main):not(.askjamie-main) .site-status {
   color: #f9fafb;
 }
 
-/* ===== HEADINGS VARIANTS ================================================= */
+/* ===== HEADINGS VARIANTS ======================================== */
 
 /* Global OKH headings: adjust weight and letter-spacing */
 body:not(.glee-main):not(.askjamie-main) h1,
@@ -3873,8 +4442,8 @@ body:not(.askjamie-main):not(.glee-main) .mermaid svg {
 }
 
 /* Nodes — use stable mermaid tokens so fills stay dark in both page themes */
-body:not(.askjamie-main):not(.glee-main) .mermaid .node rect,
-body:not(.askjamie-main):not(.glee-main) .mermaid .node circle {
+body:not(.askjamie-main):not(.glee-main) .mermaid .node rect:not([fill]),
+body:not(.askjamie-main):not(.glee-main) .mermaid .node circle:not([fill]) {
   rx: 6px;
   ry: 6px;
   fill: var(--mermaid-primary-color);
@@ -3896,7 +4465,7 @@ body:not(.askjamie-main):not(.glee-main) .mermaid .edgePath path {
 }
 
 /* Clusters / grouped sections */
-body:not(.askjamie-main):not(.glee-main) .mermaid .cluster rect {
+body:not(.askjamie-main):not(.glee-main) .mermaid .cluster rect:not([fill]) {
   fill: #020617;
   stroke: rgba(148, 163, 184, 0.75);
 }
@@ -4081,7 +4650,7 @@ sentinel artwork used on this error page, we override two rules:
   height: auto;
 }
 
-/* ===== ARTICLE-SPECIFIC STYLES ========================================== */
+/* ===== ARTICLE-SPECIFIC STYLES ======================================== */
 /* "The First Diagram Is Usually a Liar" article layout and components */
 
 /* ── Article reading layout ──────────────────────────────────────────── */
@@ -4772,9 +5341,9 @@ sentinel artwork used on this error page, we override two rules:
   color: #0f172a;
 }
 
-/* ============================================================
+/* ========================================
    v0.3 Visual Edition — Scoring Lanes
-   ============================================================ */
+   ======================================== */
 
 .scoring-lanes {
   display: grid;
@@ -4808,9 +5377,9 @@ sentinel artwork used on this error page, we override two rules:
   color: var(--color-muted);
 }
 
-/* ============================================================
+/* ========================================
    v0.3 Visual Edition — Diagram Gallery
-   ============================================================ */
+   ======================================== */
 
 .diagram-gallery {
   margin: 2.5rem 0;
@@ -4913,7 +5482,7 @@ sentinel artwork used on this error page, we override two rules:
   border: 1px solid var(--color-border-subtle);
 }
 
-.diagram-embed-wrap .mermaid {
+.diagram-embed-wrap .mermaid:where(:not(svg)) {
   min-width: 480px;
 }
 
@@ -4936,9 +5505,9 @@ sentinel artwork used on this error page, we override two rules:
   font-size: 0.85rem;
 }
 
-/* ============================================================
+/* ========================================
    v0.3 Visual Edition — Deck Download Options
-   ============================================================ */
+   ======================================== */
 
 .download-options {
   display: grid;
@@ -4980,9 +5549,9 @@ sentinel artwork used on this error page, we override two rules:
   text-decoration: underline;
 }
 
-/* ============================================================
+/* ========================================
    v0.3 Visual Edition — Heat Guide Grid (field guide cards)
-   ============================================================ */
+   ======================================== */
 
 .heat-guide-grid {
   display: grid;
@@ -5017,9 +5586,9 @@ sentinel artwork used on this error page, we override two rules:
   text-decoration: underline;
 }
 
-/* ============================================================
+/* ========================================
    v0.3 Heat Guide Pages — standalone page layout helpers
-   ============================================================ */
+   ======================================== */
 
 .heat-guide-hero {
   padding: 2.5rem 0 1.5rem;
@@ -5056,9 +5625,9 @@ sentinel artwork used on this error page, we override two rules:
   margin: 0 0 0.5rem;
 }
 
-/* ============================================================
+/* ========================================
    v0.3 Visual Edition — Inline Article Changelog
-   ============================================================ */
+   ======================================== */
 
 .article-changelog {
   margin-top: 3rem;
@@ -5093,11 +5662,11 @@ sentinel artwork used on this error page, we override two rules:
   margin-bottom: 0.25rem;
 }
 
-/* =========================================================
+/* ========================================
    GPT Hero Card (reusable pattern)
    - Base: .gpt-hero + .gpt-hero__card + slots
    - Brand theme via modifier, e.g. .gpt-hero--bfs
-   ========================================================= */
+   ======================================== */
 
 .gpt-hero {
   padding: clamp(2.75rem, 5vw, 3.75rem) 0 2.5rem;
@@ -5567,10 +6136,39 @@ html[data-theme="light"] body:not(.glee-main):not(.askjamie-main) .footer-column
 }
 html[data-theme="light"] body:not(.glee-main):not(.askjamie-main) .footer-bottom {
   color: rgba(229, 231, 235, 0.45);
-}/* Mobile nav — hardcoded dark; restore readable link color */
-@media (max-width: 768px) {
-  html[data-theme="light"] body:not(.glee-main):not(.askjamie-main) .primary-nav a {
-    color: rgba(229, 231, 235, 0.75);
+}
+
+/* Keep footer text and focus rings inside the page as the reader enlarges text. */
+body:not(.glee-main):not(.askjamie-main) .site-footer {
+  container: forge-footer / inline-size;
+  overflow-wrap: break-word;
+}
+
+body:not(.glee-main):not(.askjamie-main) .footer-bottom > p:only-child {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+@container forge-footer (width < 40rem) {
+  .footer-grid,
+  .footer-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .footer-grid {
+    padding-inline: min(1.5rem, 7.5vw);
+  }
+  .footer-bottom {
+    padding-inline: min(1rem, 7.5vw);
+  }
+  .footer-bottom > p {
+    margin: 0;
+  }
+  .footer-built-with {
+    padding-left: 0;
+    white-space: normal;
+  }
+  .footer-bottom > span:empty {
+    display: none;
   }
 }
 
@@ -5643,10 +6241,245 @@ html[data-theme="light"] body:not(.glee-main):not(.askjamie-main) .footer-bottom
   }
 }
 
+/* Related-page navigation keeps the current family visible with menus closed. */
+html body .primary-nav .has-submenu > a[data-current-family] {
+  color: #ffbd70;
+  text-decoration: underline;
+  text-underline-offset: .45em;
+}
+.pf-body-with-sidebar { max-width: 1120px; margin-inline: auto; }
+.project-record > summary { cursor: pointer; min-height: 44px; padding: .75rem 0; font-weight: 600; }
+.project-record > summary:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; }
+.project-record .meta-row { margin-top: 1rem; }
+.project-introduction { padding-top: 2rem; padding-bottom: 2rem; }
+.project-introduction > p { max-width: 75ch; }
+.forge-masthead .heat-guide-hero { padding: 0; }
+.forge-masthead.gpt-hero--bfs {
+  --gpt-hero-badge-bg: #003b66;
+  --gpt-hero-cta-bg: #f7a236;
+  --gpt-hero-cta-bg-hover: #ffb955;
+}
+
+/* Shared Forge mastheads. Page families opt in; sibling brand styles do not. */
+html body:not(.glee-main):not(.askjamie-main) .forge-masthead {
+  --color-fg: #fff8ed;
+  --color-muted: #e5ddd1;
+  --color-accent: #ffbd70;
+  --color-border-subtle: #766a59;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-fg);
+  background: #292722;
+  border-bottom: 1px solid #766a59;
+}
+.forge-masthead::before { content: none; }
+html body .forge-masthead > .brand-stripes {
+  inset: 0;
+  z-index: -2;
+  opacity: .48;
+}
+html body .forge-masthead > .hero-blueprint-bg {
+  z-index: -1;
+  opacity: .42;
+}
+html body .forge-masthead > .hero-inner {
+  width: min(100% - 3rem, 1072px);
+  padding: 2.75rem 0;
+  margin-inline: auto;
+}
+html body:not(.glee-main):not(.askjamie-main) .forge-masthead h1 {
+  max-width: 24ch;
+  margin: .5rem 0 1rem;
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.13;
+  letter-spacing: .025em;
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+html body .forge-masthead p {
+  max-width: 68ch;
+  color: var(--color-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+  margin-bottom: 1rem;
+}
+html body .forge-masthead :is(.hero-tagline, .hero-sub, .article-subtitle, .gpt-hero__subtitle) {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--color-fg);
+  max-width: 62ch;
+}
+html body .forge-masthead :is(.hero-eyebrow, .article-eyebrow, .gpt-hero__eyebrow) {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  line-height: 1.6;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin: 0 0 .75rem;
+}
+html body .forge-masthead :is(.breadcrumb, .article-breadcrumb) {
+  color: var(--color-muted);
+  font-size: .8rem;
+  margin: 0 0 1.25rem;
+  flex-wrap: wrap;
+}
+html body .forge-masthead a:not(.btn):not(.gpt-hero__badge-cta) {
+  color: inherit;
+  text-decoration-color: currentColor;
+  text-underline-offset: .2em;
+}
+html body .forge-masthead a:not(.btn):not(.gpt-hero__badge-cta):hover { color: #ffcf91; }
+html body .forge-masthead :is(.hero-actions, .hero-ctas, .pf-cta-group, .gpt-hero__actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.5rem;
+}
+html body .forge-masthead .btn-quiet,
+html body .forge-masthead .btn-secondary,
+html body .forge-masthead.gpt-hero--bfs .gpt-hero__actions .btn-secondary {
+  background: #fff4e2;
+  border-color: #fff4e2;
+  color: #292722;
+}
+html body .forge-masthead .btn-quiet:hover,
+html body .forge-masthead .btn-secondary:hover,
+html body .forge-masthead.gpt-hero--bfs .gpt-hero__actions .btn-secondary:is(:hover, :focus-visible) { background: #ffdfae; color: #292722; }
+html body .forge-masthead .hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+}
+html body .forge-masthead .hero-grid:has(.hero-visual, .gpt-hero__side) {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+}
+html body .forge-masthead .hero-grid > * { min-width: 0; }
+html body .forge-masthead .hero-visual {
+  width: 100%;
+  max-width: 360px;
+  margin: 0 0 0 auto;
+}
+html body .forge-masthead .hero-visual img {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  object-fit: contain;
+  border-radius: .75rem;
+}
+html body .forge-masthead .article-meta {
+  color: var(--color-muted);
+  border-top-color: #766a59;
+  margin-top: 1.5rem;
+}
+html body .forge-masthead .article-meta-author { color: var(--color-fg); }
+html body .forge-masthead [data-project-status-disclosure] {
+  max-width: 68ch;
+  margin: 1rem 0 1.25rem;
+  padding-left: 1rem;
+  border-left: 2px solid #e6a03c;
+}
+html body .forge-masthead [data-project-status-brief] {
+  font-size: .875rem;
+  margin-bottom: 0;
+}
+html body .forge-masthead summary { color: var(--color-fg); }
+html body .forge-masthead details[open] {
+  padding: 0 .75rem .5rem;
+  background: #25231f;
+  border-radius: .25rem;
+}
+html body .forge-masthead [data-project-status] { font-size: .875rem; }
+html body .forge-masthead :is(.tag, .tag--accent) { color: var(--color-muted); border-color: #766a59; }
+html body .forge-masthead :focus-visible { outline: 3px solid #ffcf91; outline-offset: 4px; }
+/* The story retains still artwork and a quiet backdrop for sustained reading. */
+#murderbird.forge-masthead > .hero-blueprint-bg::before,
+#murderbird.forge-masthead > .hero-blueprint-bg::after { animation: none; }
+@media (max-width: 700px) {
+  html body .forge-masthead > .hero-inner { width: calc(100% - 2rem); padding: 2rem 0; }
+  html body .forge-masthead .hero-grid:has(.hero-visual, .gpt-hero__side) { grid-template-columns: minmax(0, 1fr); }
+  html body .forge-masthead .hero-visual { max-width: 320px; margin: 0; }
+  html body .forge-masthead .hero-visual img { max-height: 280px; object-position: left center; }
+}
+
 /* ╔════════════════════════════════════════════════════════════════════════════╗
    ║  SECTION · GLEE                                                            ║
    ║  glee-fully.tools — scoped via .glee-main                                  ║
    ╚════════════════════════════════════════════════════════════════════════════╝ */
+
+/* Glee-fully platform transition: static disclosure plus a native modal. */
+.glee-main:has(.glee-transition-dialog) .construction-overlay { display: none; }
+.glee-main .glee-transition-notice {
+  margin-block: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  border: 1px solid var(--color-border-subtle);
+  border-inline-start: 4px solid var(--color-accent);
+  border-radius: var(--radius-lg, 1.25rem);
+}
+.glee-main .glee-transition-title { font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 700; margin-block: .4rem .75rem; }
+.glee-main .glee-transition-notice p { max-width: 85ch; }
+.glee-main .glee-transition-detail { font-size: .95rem; }
+.glee-main .glee-transition-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1rem; }
+.glee-main .glee-transition-actions > a,
+.glee-main .glee-transition-actions > button { min-height: 44px; display: inline-flex; align-items: center; }
+.glee-main .glee-transition-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1rem;
+}
+.glee-main .glee-transition-link:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+.glee-main .glee-transition-reopen { color: var(--color-fg); background: transparent; border: 1px solid var(--color-border-subtle); border-radius: .5rem; padding: .65rem 1rem; font: inherit; cursor: pointer; }
+.glee-main .glee-transition-reopen[hidden] { display: none; }
+.glee-main .glee-transition-dialog {
+  width: min(38rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  background: var(--color-surface);
+  color: var(--color-fg);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg, 1.25rem);
+}
+.glee-main .glee-transition-dialog::backdrop { background: var(--color-bg); opacity: .85; }
+.glee-main .glee-transition-dialog-content { padding: clamp(1.25rem, 4vw, 2.25rem); }
+.glee-main .glee-transition-dialog h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.2; margin-block: .5rem 1rem; }
+.glee-main .glee-transition-dialog p { line-height: 1.65; }
+.glee-main .glee-transition-actions :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; }
+.glee-main .glee-transition-dialog .btn { white-space: normal; text-align: center; justify-content: center; }
+.glee-main.glee-transition-page .hero-inner { padding-block: 2rem; }
+.glee-main.glee-transition-page .glee-hero-card { width: 100%; max-width: 56rem; margin-inline: auto; }
+.glee-main.glee-transition-page .glee-hero-card::before { transform: none; }
+.glee-main.glee-transition-page .glee-hero-card h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.16; max-width: 24ch; }
+@media (max-width: 480px) {
+  .glee-main .glee-transition-dialog .glee-transition-actions > * { width: 100%; }
+}
+
+/* Glee's controller opts in only elements outside the initial viewport.
+   Initially visible content retains the readable, motionless base state. */
+@media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
+  .glee-main .reveal-on-scroll.is-visible.is-reveal-animate {
+    animation: scroll-reveal-in 0.5s ease;
+  }
+}
 
 /* ── Light-mode brand surface tones ──────────────────────────────────────────
    The shared :root[data-theme="light"] sets OKH's warm-paper baseline.
@@ -5722,9 +6555,9 @@ html[data-theme="light"] .glee-main {
   color: #d35b2d; /* Glee rust */
 }
 
-/* ===================================================================== */
+/* ======================================== */
 /* GLEE-FULLY PERSONALIZABLE TOOLS – RETRO JOYFUL MERMAID                */
-/* ===================================================================== */ 
+/* ======================================== */ 
 .glee-mermaid-shell {
   margin: 0;
   width: 100%;
@@ -5741,7 +6574,7 @@ html[data-theme="light"] .glee-main {
   max-width: 100%;
 }
 
-.glee-mermaid-shell .mermaid {
+.glee-mermaid-shell .mermaid:where(:not(svg)) {
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -5756,7 +6589,7 @@ html[data-theme="light"] .glee-main {
   word-break: break-word;
 } 
 
-.glee-mermaid-shell--mini .mermaid {
+.glee-mermaid-shell--mini .mermaid:where(:not(svg)) {
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -5772,7 +6605,7 @@ html[data-theme="light"] .glee-main {
 }
 
 /* Text + base styles for ANY Mermaid diagram on Glee-Fully pages */
-.glee-main .mermaid {
+.glee-main .mermaid:where(:not(svg)) {
   font-family: var(--font-body);
   color: var(--color-fg);
 }
@@ -5798,14 +6631,14 @@ html[data-theme="light"] .glee-main {
   max-width: 100%;
   overflow-x: auto;
 }
-.glee-main .universe-map .mermaid {
+.glee-main .universe-map .mermaid:where(:not(svg)) {
   min-width: 620px;
 }
 .glee-main .universe-map li {
   margin-block: 0.75rem;
 }
-.glee-main #universe-generated-map .mermaid svg .node rect,
-.glee-main #universe-generated-map .mermaid svg .node polygon {
+.glee-main #universe-generated-map .mermaid svg .node rect:not([fill]),
+.glee-main #universe-generated-map .mermaid svg .node polygon:not([fill]) {
   fill: var(--color-surface);
   stroke: var(--color-accent);
 }
@@ -5821,8 +6654,8 @@ html[data-theme="light"] .glee-main {
   stroke: var(--color-fg);
 }
 /* Nodes – rounded joyful shapes with coral borders */
-.glee-main .mermaid .node rect,
-.glee-main .mermaid .node circle {
+.glee-main .mermaid .node rect:not([fill]),
+.glee-main .mermaid .node circle:not([fill]) {
   rx: 14px;
   ry: 14px;
   fill: var(--color-surface);          /* #fffdfa */
@@ -5841,7 +6674,7 @@ html[data-theme="light"] .glee-main {
   stroke-width: 1.5px;
 } 
 /* Clusters / groups – pale joyful panels */
-.glee-main .mermaid .cluster rect {
+.glee-main .mermaid .cluster rect:not([fill]) {
   fill: #fff7f1;
   stroke: #f3a6b0;
 }   
@@ -5855,9 +6688,9 @@ html[data-theme="light"] .glee-main {
   border: 1px solid #a63749;
 }
 
-/* ===================================================================== */
+/* ======================================== */
 /* 🌈 GLEE-FULLY PERSONALIZABLE TOOLS – RETRO JOYFUL OVERLAY             */
-/* ===================================================================== */
+/* ======================================== */
 
 .glee-main {
   --color-bg: #f6f2ee;        /* Cream */
@@ -6813,19 +7646,19 @@ html[data-color-scheme="dark"] .arcade-eyebrow {
 
 /* Make mini diagrams more flexible on narrow screens */
 @media (max-width: 768px) {
-  .glee-mermaid-shell--mini .mermaid {
+  .glee-mermaid-shell--mini .mermaid:where(:not(svg)) {
     min-height: 8rem;
     overflow-x: auto;
   }
 }
 
 @media (max-width: 640px) {
-  .glee-mermaid-shell .mermaid {
+  .glee-mermaid-shell .mermaid:where(:not(svg)) {
     min-height: 18rem;
     padding: 1rem;
   }
 
-  .glee-mermaid-shell--mini .mermaid {
+  .glee-mermaid-shell--mini .mermaid:where(:not(svg)) {
     min-height: 10rem;
     padding: 0.6rem 0.75rem;
   }
@@ -7118,7 +7951,7 @@ html[data-color-scheme="dark"] .arcade-eyebrow {
   }
 }
 @media (prefers-color-scheme: dark) {
-  html:not([data-color-scheme="light"]) .glee-main .mermaid .cluster rect {
+  html:not([data-color-scheme="light"]) .glee-main .mermaid .cluster rect:not([fill]) {
     fill: var(--color-surface-soft);
     stroke: rgba(243, 166, 176, 0.35);
   }
@@ -7251,9 +8084,9 @@ html[data-theme="light"] .askjamie-main {
   color: #2d6f7e; /* AskJamie teal */
 }
 
-/* ===================================================================== */
+/* ======================================== */
 /* ASK JAMIE SUBSITE – MID-CENTURY PAPER + TEAL                          */
-/* ===================================================================== */
+/* ======================================== */
 
 .askjamie-main {
   /* Palette + tokens */
@@ -7624,19 +8457,35 @@ html[data-responsive-qa-text-spacing="true"]
 /* The BrandGuard critical shell keeps its crumb logo compact on mobile.
    Reassert that exception after the shared hero-logo rule above. */
 @media (max-width: 899px) {
-  .askjamie-brandguard-page .askjamie-logo--crumb {
+  .askjamie-main.askjamie-brandguard-page .askjamie-logo--crumb {
     margin-bottom: 0;
   }
 
-  .askjamie-brandguard-page .askjamie-logo--crumb img {
+  .askjamie-main.askjamie-brandguard-page .askjamie-logo--crumb img {
     max-width: 7.5rem;
   }
 
-  .askjamie-brandguard-page .askjamie-breadcrumb .breadcrumb-label {
+  :where(.askjamie-main).askjamie-brandguard-page .askjamie-breadcrumb .breadcrumb-label {
     min-width: 15.25rem;
+  }
+
+  :where(html:not([data-brandguard-fonts="google"])) .askjamie-main.askjamie-brandguard-page .askjamie-breadcrumb .breadcrumb-label {
+    min-width: min(15.25rem, 100%);
+  }
+
+  /* Enlarged text can outgrow the hero even above the compact layout. */
+  :where(html:not([data-brandguard-fonts="google"])) .askjamie-main.askjamie-brandguard-page .askjamie-breadcrumb .breadcrumb-label,
+  :where(html:not([data-brandguard-fonts="google"])) .askjamie-main:has(.brandguard-demo-notice) .askjamie-breadcrumb .breadcrumb-label {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 
+/* AskJamie's current pages load Google Fonts and say so with
+   <html data-brandguard-fonts="google">. The rules below hold their line counts
+   steady while those fonts arrive. Without that attribute, the local font policy
+   near the end of this file applies and cancels them. */
 @media (max-width: 340px) {
   .askjamie-main:is(.askjamie-brandguard-page, .brandguard-lvmh-page, .brandguard-bfs-page)
     .site-header.nav-open .primary-nav a[href]:focus-visible {
@@ -8238,7 +9087,21 @@ html[data-responsive-qa-text-spacing="true"]
   }
 }
 
-/* ===================================================================== */
+/* Give long BrandGuard labels their own line across compact phone widths. */
+@media (max-width: 401px) {
+  :where(html:not([data-brandguard-fonts="google"])) .askjamie-main.askjamie-brandguard-page .askjamie-breadcrumb .breadcrumb-label,
+  :where(html:not([data-brandguard-fonts="google"])) .askjamie-main:has(.brandguard-demo-notice) .askjamie-breadcrumb .breadcrumb-label {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  :where(html:not([data-brandguard-fonts="google"])) .askjamie-main.askjamie-brandguard-page .askjamie-breadcrumb .breadcrumb-separator,
+  :where(html:not([data-brandguard-fonts="google"])) .askjamie-main:has(.brandguard-demo-notice) .askjamie-breadcrumb .breadcrumb-separator {
+    display: none;
+  }
+}
+
+/* ======================================== */
 /* AskJamie – Mermaid layout + mid‑century teal skin                     */
 /* ===================================================================== */
 
@@ -8254,7 +9117,7 @@ html[data-responsive-qa-text-spacing="true"]
 }
 
 /* The block Mermaid replaces with an SVG in the hero */
-.askjamie-mermaid-shell .mermaid {
+.askjamie-mermaid-shell .mermaid:where(:not(svg)) {
   width: 100%;
   min-height: 22rem;
   padding: 1.25rem 1.5rem;
@@ -8264,7 +9127,7 @@ html[data-responsive-qa-text-spacing="true"]
 }
 
 /* Text + base styles for ANY Mermaid diagram on AskJamie pages */
-.askjamie-main .mermaid {
+.askjamie-main .mermaid:where(:not(svg)) {
   font-family: var(--font-body);
   color: var(--color-fg);
 }
@@ -8277,8 +9140,8 @@ html[data-responsive-qa-text-spacing="true"]
 }
 
 /* Nodes – rounded paper cards with teal borders */
-.askjamie-main .mermaid .node rect,
-.askjamie-main .mermaid .node circle {
+.askjamie-main .mermaid .node rect:not([fill]),
+.askjamie-main .mermaid .node circle:not([fill]) {
   rx: 14px;
   ry: 14px;
   fill: var(--color-surface);          /* #fdfbf7 */
@@ -8300,7 +9163,7 @@ html[data-responsive-qa-text-spacing="true"]
 }
 
 /* Clusters / groups – pale paper panels */
-.askjamie-main .mermaid .cluster rect {
+.askjamie-main .mermaid .cluster rect:not([fill]) {
   fill: #f5ead9;
   stroke: #d5ba9a;
 }
@@ -8444,7 +9307,7 @@ html[data-color-scheme="dark"] .askjamie-main .footer-bottom {
 html[data-color-scheme="dark"] .askjamie-main .site-footer a:hover {
   color: #76b2ba; /* lifted teal — 7.22:1 on dark footer #1e1b18 */
 }
-html[data-color-scheme="dark"] .askjamie-main .mermaid .cluster rect {
+html[data-color-scheme="dark"] .askjamie-main .mermaid .cluster rect:not([fill]) {
   fill: #1e2e2a;
   stroke: rgba(213, 186, 154, 0.35);
 }
@@ -8461,12 +9324,12 @@ html[data-color-scheme="dark"] .askjamie-main .mermaid .edgePath path {
 
 /* Reserve a minimum diagram height while Mermaid loads. The rendered SVG
    determines the final height without imposing a fixed aspect ratio. */
-.askjamie-hero--universe .mermaid-scroll-wrap {
+.askjamie-main .askjamie-hero--universe .mermaid-scroll-wrap {
   min-height: 22rem;
 }
 
 @media (max-width: 640px) {
-  .askjamie-hero--universe .mermaid-scroll-wrap {
+  .askjamie-main .askjamie-hero--universe .mermaid-scroll-wrap {
     min-height: 18rem;
   }
 }
@@ -8491,7 +9354,7 @@ html[data-color-scheme="dark"] .askjamie-main .mermaid .edgePath path {
 }
 
 @media (max-width: 640px) {
-  .askjamie-mermaid-shell .mermaid {
+  .askjamie-mermaid-shell .mermaid:where(:not(svg)) {
     min-height: 18rem;
     padding: 1rem;
   }
@@ -8565,7 +9428,7 @@ html[data-color-scheme="dark"] .askjamie-main .mermaid .edgePath path {
   html:not([data-color-scheme="light"]) .askjamie-main .site-footer a:hover {
     color: #76b2ba;
   }
-  html:not([data-color-scheme="light"]) .askjamie-main .mermaid .cluster rect {
+  html:not([data-color-scheme="light"]) .askjamie-main .mermaid .cluster rect:not([fill]) {
     fill: #1e2e2a;
     stroke: rgba(213, 186, 154, 0.35);
   }
@@ -8575,7 +9438,7 @@ html[data-color-scheme="dark"] .askjamie-main .mermaid .edgePath path {
 }
 
 @media (max-width: 640px) {
-  .askjamie-mermaid-shell .mermaid {
+  .askjamie-mermaid-shell .mermaid:where(:not(svg)) {
     padding: 1rem;
   }
 }
@@ -8606,9 +9469,30 @@ html[data-color-scheme="dark"] .glee-search-page__form, html[data-color-scheme="
 /* Generated AskJamie navigation uses the existing paper and teal palette. */
 .askjamie-main .universe-map-group { margin-block: 1rem; }
 .askjamie-main .universe-map-group > summary { cursor: pointer; font-weight: 700; }
-.askjamie-main .universe-map-group .mermaid { min-height: 0; }
+.askjamie-main .universe-map-group .mermaid:where(:not(svg)) { min-height: 0; }
 .askjamie-main .universe-map-group li { margin-block: 0.65rem; overflow-wrap: anywhere; }
 .askjamie-main .universe-map-generated figure { margin-inline: 0; }
+
+/* Preserve the generated AskJamie maps' scrolling specificity. */
+.askjamie-main .universe-map-generated .mermaid-scroll-wrap {
+  overflow-x: auto;
+}
+
+/* Keep the existing AskJamie failure notice outside its hidden diagram shell. */
+.askjamie-main .mermaid-render-status {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 18px;
+  background: var(--color-surface);
+  color: var(--color-fg);
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.askjamie-main .mermaid-render-status[hidden] {
+  display: none;
+}
 
 .askjamie-main .universe-map-group .mermaid svg { min-width: 40rem; }
 .askjamie-main .universe-map-generated .mermaid .node rect,
@@ -8682,7 +9566,7 @@ html[data-color-scheme="dark"] .glee-search-page__form, html[data-color-scheme="
 }
 
 /* Keep source syntax out of the visitor view before rendering or without JS. */
-.askjamie-main .askjamie-mermaid-shell .mermaid:not([data-universe-ready="1"]) {
+.askjamie-main .askjamie-mermaid-shell .mermaid:where(:not(svg)):not([data-universe-ready="1"]) {
   visibility: hidden;
   font-size: 0;
   min-height: 2rem;
@@ -8707,58 +9591,55 @@ section[data-status-presentation="disclosure"] .project-card { border-top: 2px s
 
 .a14-editorial-hero { min-height: 0; }
 .a14-editorial-hero .hero-inner { padding-top: 2rem; padding-bottom: 2rem; }
-/* Let enlarged AskJamie text reflow instead of sizing grids to long words. */
-.askjamie-main .brandguard-case-card { display: block; height: 100%; color: inherit; text-decoration: none; }
-.askjamie-main .brandguard-case-card:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; }
-@media (max-width: 767px) {
-  .askjamie-main[class*="brandguard"] main a.btn[href],
-  .askjamie-main.askjamie-brandguard-page main a.brandguard-case-card[href] {
-    min-inline-size: 44px;
-    min-block-size: 44px;
-  }
-}
-html[data-theme="light"] .askjamie-main .site-footer p { color: var(--color-muted); }
-html[data-theme="light"] .askjamie-main .site-footer a { color: var(--color-inline-link); }
-html[data-theme="light"] .askjamie-main .site-footer h3,
-html[data-theme="light"] .askjamie-main .site-footer h4 { color: var(--color-fg); }
-.askjamie-main .askjamie-hero-inner { width: 100%; min-width: 0; }
-.askjamie-main main { overflow-wrap: anywhere; }
-.askjamie-main .site-header .container { flex-wrap: wrap; height: auto; min-height: 3.75rem; }
-.askjamie-main .primary-nav > ul { flex-wrap: wrap; }
-.askjamie-main .grid > *, .askjamie-main .two-column > * { min-width: 0; }
-.askjamie-main .askjamie-hero-grid > *,
-.askjamie-main .footer-grid > * { min-width: 0; overflow-wrap: anywhere; }
-.askjamie-main .hero-actions .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-@media (max-width: 899px) {
-  .askjamie-main .askjamie-hero-grid,
-  .askjamie-main .footer-grid { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 768px) {
-  .askjamie-main .askjamie-hero-copy { padding-inline: 0; }
-  /* At 768px the shared desktop dropdown also matches. Keep About in the mobile menu. */
-  .askjamie-main .primary-nav .submenu {
-    min-width: 0;
-    position: static;
-    display: block;
-    background: transparent;
-    box-shadow: none;
-  }
-  .askjamie-main .primary-nav ul { align-items: stretch; }
-  .askjamie-main .primary-nav li { width: 100%; }
-  .askjamie-main .primary-nav a {
-    display: block;
-    width: 100%;
-    line-height: 1.5rem;
-    white-space: nowrap;
-  }
-}
 @media (max-width: 600px) {
  body:not(.glee-main):not(.askjamie-main) .a14-editorial-hero h1 { font-size: 1.9rem; }
  .a14-editorial-hero .hero-inner { padding-top: 1.25rem; padding-bottom: 1.25rem; }
  .a14-editorial-hero .hero-grid { gap: .75rem; }
 }
 
+/* OverKill Hill capability transition: native modal and persistent notices. */
+.capability-transition-notice {
+  margin-block: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border-subtle);
+  border-left: 4px solid var(--color-accent);
+  background: var(--color-surface-soft);
+}
+.capability-transition-notice h2 { font-size: 1.1rem; margin: 0 0 .35rem; }
+.capability-transition-notice p { margin: 0 0 .5rem; }
+.capability-transition-dialog {
+  box-sizing: border-box;
+  width: min(42rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid var(--color-accent);
+  border-radius: .75rem;
+  color: var(--color-fg);
+  background: var(--color-bg);
+  box-shadow: 0 1.5rem 5rem #0008;
+}
+.capability-transition-dialog::backdrop { background: #000b; }
+.capability-transition-dialog h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.15; clear: both; }
+.capability-transition-dialog p { margin-block: 1rem; }
+html .capability-transition-dialog .hero-eyebrow { color: var(--color-muted); }
+.transition-close {
+  float: right;
+  padding: .5rem .75rem;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: .25rem;
+  color: var(--color-fg);
+  background: var(--color-surface-soft);
+  font: inherit;
+  cursor: pointer;
+}
+.transition-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+.transition-actions .btn { white-space: normal; text-align: center; }
+@media (max-width: 480px) { .transition-actions .btn { width: 100%; } }
+
 /* AskJamie capability transition. Regional scope keeps sibling styles inert. */
+.askjamie-main.capability-transition-open { overflow: hidden; }
+.askjamie-main [data-transition-open][hidden] { display: none; }
 .askjamie-main .capability-transition {
   margin-block: 1.5rem;
   padding: clamp(1rem, 3vw, 1.75rem);
@@ -8770,9 +9651,48 @@ html[data-theme="light"] .askjamie-main .site-footer h4 { color: var(--color-fg)
 }
 .askjamie-main .capability-transition h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); }
 .askjamie-main .capability-transition p:last-of-type { margin-bottom: .5rem; }
+.askjamie-main .capability-transition-dialog {
+  width: min(40rem, calc(100% - 2rem));
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-surface);
+  color: var(--color-fg);
+  border: 1px solid var(--color-border, #d7d7d7);
+  border-top: 5px solid #2d6f7e;
+  border-radius: 16px;
+  box-shadow: 0 24px 80px rgb(0 0 0 / .3);
+}
+.askjamie-main .capability-transition-dialog::backdrop { background: rgb(20 37 42 / .65); }
+.askjamie-main .capability-transition-dialog-content { padding: clamp(1.25rem, 4vw, 2.5rem); }
+.askjamie-main .capability-transition-dialog h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.15; }
+.askjamie-main .capability-transition-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
 .askjamie-main .capability-transition-story { max-width: 72rem; }
 .askjamie-main .capability-transition-story > p { max-width: 70ch; }
 .askjamie-main .capability-transition-story > h2 { margin-top: 2rem; }
+
+@media (max-width: 767px) {
+  .askjamie-main[class*="brandguard"] main a.btn[href],
+  .askjamie-main.askjamie-brandguard-page main a.brandguard-case-card[href] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
+/* Keep the Universe return action stable across system and branded fonts. */
+.askjamie-main .askjamie-hero--universe .askjamie-hero-copy .btn-quiet {
+  min-inline-size: min(14rem, 100%);
+}
+
+/* The legal-page description needs seven lines with loaded fonts at 390px. */
+@media (min-width: 381px) and (max-width: 400px) {
+  .askjamie-main .universe-map-group li:has(> a[href="/legal/"]) {
+    min-block-size: 7lh;
+  }
+}
 
 /* Reserve the line counts measured in the Mac tablet and 320px font review. */
 @media (max-width: 320px) {
@@ -8797,19 +9717,6 @@ html[data-theme="light"] .askjamie-main .site-footer h4 { color: var(--color-fg)
     min-height: 2lh;
   }
 }
-
-/* Keep the Universe return action stable across system and branded fonts. */
-.askjamie-main .askjamie-hero--universe .askjamie-hero-copy .btn-quiet {
-  min-inline-size: min(14rem, 100%);
-}
-
-/* The legal-page description needs seven lines with loaded fonts at 390px. */
-@media (min-width: 381px) and (max-width: 400px) {
-  .askjamie-main .universe-map-group li:has(> a[href="/legal/"]) {
-    min-block-size: 7lh;
-  }
-}
-
 /* Preserve line counts observed in the October 22 Mac font review. */
 @media (min-width: 355px) and (max-width: 358px) {
   .askjamie-main[class*="brandguard"] .capability-transition > p:nth-of-type(2) {
@@ -8842,3 +9749,115 @@ html[data-theme="light"] .askjamie-main .site-footer h4 { color: var(--color-fg)
     min-height: 6lh;
   }
 }
+
+/* Let enlarged AskJamie text reflow instead of sizing grids to long words. */
+.askjamie-main .brandguard-case-card { display: block; height: 100%; color: inherit; text-decoration: none; }
+.askjamie-main .brandguard-case-card:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 4px; }
+html[data-theme="light"] .askjamie-main .site-footer p { color: var(--color-muted); }
+html[data-theme="light"] .askjamie-main .site-footer a { color: var(--color-inline-link); }
+html[data-theme="light"] .askjamie-main .site-footer h3,
+html[data-theme="light"] .askjamie-main .site-footer h4 { color: var(--color-fg); }
+.askjamie-main .askjamie-hero-inner { width: 100%; min-width: 0; }
+.askjamie-main main { overflow-wrap: anywhere; }
+.askjamie-main .site-header .container { flex-wrap: wrap; height: auto; min-height: 3.75rem; }
+.askjamie-main .primary-nav > ul { flex-wrap: wrap; }
+.askjamie-main .grid > *, .askjamie-main .two-column > * { min-width: 0; }
+.askjamie-main .askjamie-hero-grid > *,
+.askjamie-main .footer-grid > * { min-width: 0; overflow-wrap: anywhere; }
+.askjamie-main .hero-actions .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 899px) {
+  .askjamie-main .askjamie-hero-grid,
+  .askjamie-main .footer-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+  .askjamie-main .askjamie-hero-copy { padding-inline: 0; }
+  /* At 768px a sibling's own dropdown rules can also match. Keep About in the mobile menu. */
+  .askjamie-main .primary-nav .submenu {
+    min-width: 0;
+    position: static;
+    display: block;
+    background: transparent;
+    box-shadow: none;
+  }
+  .askjamie-main .primary-nav ul { align-items: stretch; }
+  .askjamie-main .primary-nav li { width: 100%; }
+  .askjamie-main .primary-nav a {
+    display: block;
+    width: 100%;
+    line-height: 1.5rem;
+  }
+}
+
+/* Keep BrandGuard fallback visible when local fonts miss the first frame. */
+:where(html:not([data-brandguard-fonts="google"]))
+.askjamie-main:is(.askjamie-brandguard-page, .brandguard-bfs-page,
+  .brandguard-lvmh-page, :has(.brandguard-demo-notice)) {
+  --brandguard-system: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --brandguard-accent: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --brandguard-font-policy: 1;
+  --font-heading: var(--brandguard-system);
+  --font-body: var(--brandguard-system);
+  --font-accent: var(--brandguard-accent);
+  font-family: var(--font-body);
+  font-size: 1rem;
+
+  &.brandguard-fonts-ready {
+    --font-heading: "BrandGuard Baloo", var(--brandguard-system);
+    --font-body: "BrandGuard Open Sans", var(--brandguard-system);
+    --font-accent: "BrandGuard Kalam", var(--brandguard-accent);
+  }
+
+  & .askjamie-hero-copy h1 {
+    font-family: var(--font-heading);
+    font-size: clamp(2.2rem, 4vw, 2.8rem);
+    letter-spacing: normal;
+  }
+
+  & .askjamie-hero-copy :is(.eyebrow, .hero-subtitle) {
+    font-family: var(--font-accent);
+  }
+
+  & .askjamie-breadcrumb .breadcrumb-label {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  & .askjamie-hero-copy .hero-subtitle {
+    font-size: 1.02rem;
+    letter-spacing: 0.01em;
+  }
+
+  & :is(.hero-tagline, .askjamie-hero-tagline, .capability-transition h2),
+  & .askjamie-hero-copy :is(.hero-tagline, .askjamie-hero-tagline),
+  & .capability-transition > p:nth-of-type(n) {
+    letter-spacing: normal;
+  }
+
+  & .askjamie-hero-copy :is(h1, .hero-subtitle, .hero-tagline),
+  & .capability-transition > :is(h2, p:nth-of-type(n)),
+  & .askjamie-breadcrumb,
+  & .manifesto-blockquote {
+    min-height: 0;
+  }
+
+  & .askjamie-hero-copy .hero-actions > a {
+    height: auto;
+    min-height: 44px;
+  }
+
+  & .site-header {
+    position: relative;
+    min-height: 0;
+  }
+
+  @media (max-width: 899px) {
+    & .site-header .container {
+      min-width: 0;
+      gap: .5rem;
+    }
+  }
+}
+
+/* The sites' sync scripts look for the next line to know that the file is complete. Keep it last. */
+/* @shared-theme:end */

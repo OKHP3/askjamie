@@ -1,0 +1,92 @@
+# Brings in theme.css when it changes in OKHP3/OverKill-Hill, the only place it is edited.
+# Opens a pull request. It never writes to main, and it fails when the source is
+# incomplete or when theme.css was edited in this repository.
+
+name: Sync theme.css
+
+on:
+  schedule:
+    - cron: '30 13 * * 1' # Mondays 13:30 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: write # starts the checks on the pull request
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-theme-css
+  cancel-in-progress: false
+
+env:
+  BRANCH: chore/sync-theme-css
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tells the bot's commits from a person's
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Copy the stylesheet
+        run: python3 scripts/sync-theme-css.py
+
+      - name: Test the sync script and the new copy
+        run: python3 tests/test_sync_theme_css.py
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "theme.css is already current."
+            exit 0
+          fi
+          revision="$(python3 -c 'import json; print(json.load(open("scripts/theme-css-source.json"))["revision"])')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add -A
+          push=yes
+          # Exit code 2 means that the branch does not exist. Any other error stops the run.
+          found=0
+          git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null || found=$?
+          old=""
+          if [ "$found" -eq 0 ]; then
+            git fetch --quiet origin "$BRANCH"
+            old="$(git rev-parse FETCH_HEAD)"
+            if git diff --cached --quiet FETCH_HEAD -- assets/css/theme.css assets/fonts; then
+              echo "The branch already holds this copy."
+              push=no
+            elif git log --no-merges --format='%ae%n%ce' FETCH_HEAD --not origin/main | grep -qv 'github-actions\[bot\]'; then
+              echo "::error::$BRANCH holds commits from a person. Merge or close its pull request, then delete the branch."
+              exit 1
+            fi
+          elif [ "$found" -ne 2 ]; then
+            exit "$found"
+          fi
+          if [ "$push" = yes ]; then
+            git commit -m "Sync theme.css from OverKill Hill ${revision:0:7}"
+            git push --force-with-lease="$BRANCH:$old" origin "$BRANCH"
+          elif gh pr list --head "$BRANCH" --state closed --json headRefOid --jq '.[].headRefOid' | grep -q "$old"; then
+            echo "A person closed the pull request for this copy."
+            exit 0
+          fi
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --draft --base main --head "$BRANCH" --title "Sync theme.css from OverKill Hill" \
+              --body "Copies \`assets/css/theme.css\` from OKHP3/OverKill-Hill. The exact commit is in \`scripts/theme-css-source.json\`. Check the site in light and dark mode, on a phone and a desktop, then merge. Make stylesheet edits in OverKill Hill, not here."
+          fi
+          # GitHub starts no checks for a pull request made with the built-in token.
+          # A rerun starts only the ones that are missing.
+          head="$(git ls-remote origin "refs/heads/$BRANCH" | cut -f1)"
+          for workflow in validate.yml; do
+            if [ -z "$(gh run list --workflow "$workflow" --commit "$head" --json databaseId --jq '.[].databaseId')" ]; then
+              gh workflow run "$workflow" --ref "$BRANCH"
+            fi
+          done
