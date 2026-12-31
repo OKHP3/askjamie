@@ -23,7 +23,8 @@ deep links.
 
 ## Custom GPT transition
 
-OpenAI has announced custom GPT retirement. AskJamie is actively reviewing
+OpenAI retired custom GPTs on December 11, 2026 for most accounts and
+workspaces. AskJamie is actively reviewing
 the original concepts and reworking useful methods into modular agent skills
 and tested plugin packages. The existing GPT pages are case studies of the
 original work. ChatGPT GPT links are legacy destinations, not replacement
