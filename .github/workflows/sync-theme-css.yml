@@ -1,0 +1,63 @@
+# Brings in theme.css when it changes in OKHP3/OverKill-Hill, the only place it is edited.
+# Opens a pull request. It never writes to main, and it fails when the source is
+# incomplete or when theme.css was edited in this repository.
+
+name: Sync theme.css
+
+on:
+  schedule:
+    - cron: '30 13 * * 1' # Mondays 13:30 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: write # starts the checks on the pull request
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-theme-css
+  cancel-in-progress: false
+
+env:
+  BRANCH: chore/sync-theme-css
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Test the sync script
+        run: python3 tests/test_sync_theme_css.py
+
+      - name: Copy the stylesheet
+        run: python3 scripts/sync-theme-css.py
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "theme.css is already current."
+            exit 0
+          fi
+          revision="$(python3 -c 'import json; print(json.load(open("scripts/theme-css-source.json"))["revision"])')"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add -A
+          git commit -m "Sync theme.css from OverKill Hill ${revision:0:7}"
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --draft --base main --head "$BRANCH" --title "Sync theme.css from OverKill Hill" \
+              --body "Copies \`assets/css/theme.css\` from OKHP3/OverKill-Hill. The exact commit is in \`scripts/theme-css-source.json\`. Check the site in light and dark mode, on a phone and a desktop, then merge. Make stylesheet edits in OverKill Hill, not here."
+          fi
+          # GitHub starts no checks for a pull request made with the built-in token.
+          for workflow in validate.yml; do
+            gh workflow run "$workflow" --ref "$BRANCH"
+          done

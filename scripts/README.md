@@ -21,6 +21,7 @@ cannot be mistaken for current pipeline commands.
 | `check-deployed-hero-styles.mjs` | active | Check published BrandGuard and Universe critical CSS, computed hero styles, and route-specific browser failures |
 | `validate-site.py` | active | Structural site validation, including external-font-origin regression checks |
 | `check-critical-theme-drift.py` | active | Verify the first-viewport critical CSS contract against the shared AskJamie theme |
+| `sync-theme-css.py` | active | Copies `theme.css` from one exact OverKill Hill commit; refuses an incomplete source or a local edit. `sync-theme-css.yml` runs it weekly and opens a pull request |
 | `sync-foundation-files.py` | active | 3-way sync of theme.css/app.js/mermaid-init.js across the three sibling repos |
 | `responsive-qa.mjs` | active | Responsive QA entry point |
 | `font-baseline-readiness.mjs` | active | Require application startup before capturing BrandGuard fallback-font geometry |
