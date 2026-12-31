@@ -489,12 +489,16 @@ body.askjamie-main a {
   min-height: 22rem;
 }
 
+.askjamie-main .universe-map-group[data-map-node-count="2"] .mermaid-scroll-wrap {
+  min-height: 17.75rem;
+}
+
 .askjamie-main .universe-map-group[data-map-node-count="4"] .mermaid-scroll-wrap {
-  min-height: 22rem;
+  min-height: 24.5rem;
 }
 
 .askjamie-main .universe-map-group[data-map-node-count="5"] .mermaid-scroll-wrap {
-  min-height: 17rem;
+  min-height: 18.75rem;
 }
 
 @media (max-width: 640px) {
@@ -503,10 +507,46 @@ body.askjamie-main a {
   }
 }
 
-.askjamie-main .askjamie-mermaid-shell .mermaid:not([data-universe-ready="1"]) {
+.askjamie-main .askjamie-mermaid-shell .mermaid:where(:not(svg)):not([data-universe-ready="1"]) {
   visibility: hidden;
   min-height: 2rem;
   font-size: 0;
+}
+
+/* Mermaid 13 colors lines and arrowheads from this property and no longer uses
+   SVG markers, so the shared marker rules miss its arrowheads. */
+.askjamie-main .askjamie-mermaid-shell .mermaid {
+  --mermaid-lineColor: var(--color-fg);
+  --mermaid-strokeWidth: 1.5px;
+}
+
+.askjamie-main .askjamie-mermaid-shell svg {
+  margin-inline: auto;
+}
+
+.askjamie-main .askjamie-mermaid-shell svg .node rect {
+  rx: 14px;
+  ry: 14px;
+}
+
+/* The empty live region stays exposed to screen readers. Once the shared
+   initializer writes a failure message there, show it to everyone. */
+.askjamie-main .mermaid-render-status.sr-only:not(:empty) {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 1rem 0 !important;
+  padding: 1rem 1.25rem !important;
+  overflow: visible !important;
+  clip: auto !important;
+  white-space: normal !important;
+  border: 1px solid var(--color-border-subtle) !important;
+}
+
+@media (forced-colors: active) {
+  .askjamie-main .askjamie-mermaid-shell .mermaid {
+    --mermaid-lineColor: CanvasText;
+  }
 }
 
 .askjamie-main .askjamie-hero > .reveal-on-scroll {
@@ -859,5 +899,18 @@ body.askjamie-main a {
        (min-width: 401px) and (max-width: 401px) {
   .askjamie-main.askjamie-brandguard-page .askjamie-hero-copy .hero-subtitle {
     min-height: 6lh;
+  }
+}
+
+/* Mermaid 13 maps are taller once the page is wide enough to show them whole. */
+@media (min-width: 641px) {
+  .askjamie-main .universe-map-group[data-map-node-count="5"] .mermaid-scroll-wrap {
+    min-height: 22.5rem;
+  }
+}
+
+@media (min-width: 769px) {
+  .askjamie-main .universe-map-group[data-map-node-count="7"] .mermaid-scroll-wrap {
+    min-height: 18.5rem;
   }
 }

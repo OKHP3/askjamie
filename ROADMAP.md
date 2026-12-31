@@ -14,8 +14,8 @@ capability from dated verification and remaining uncertainty.
 - GitHub Actions validates source, asset fingerprints, generated search data,
   Python regressions, browser behavior, and the canonical audit before
   preparing the allowlisted Pages artifact for deployment.
-- The How AskJamie Works page, scheduled hosted JavaScript checks, public GPT
-  probes, retained diagnostics, and generated CSP/asset fingerprints exist.
+- The How AskJamie Works page, scheduled hosted JavaScript checks, retained
+  diagnostics, and generated CSP/asset fingerprints exist.
   They are shipped implementations, not future backlog items.
 - Unconditional GA4 and external Google Fonts remain intentional policies.
   Analytics outcomes require an authorized export; code does not establish

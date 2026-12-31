@@ -41,7 +41,7 @@ lens-system/          # Lens System hub: four retired GPTs, kept as case studies
 assets/
   css/theme.css        # Single stylesheet — GLOBAL → OKH → GLEE → ASKJAMIE tiers
   js/app.js            # Single JS file — analytics, search modal, nav, GA4 events
-  js/mermaid-init.js   # Mermaid 12.4.1 ESM init (universe page only)
+  js/mermaid-init.js   # Mermaid 13.0.0 ESM init (universe page only)
   data/search-index.json  # Pre-built search index (26 content pages)
   img/                 # Brand assets, avatars, case study images
   docs/                # Generated docs (audit reports, QA results, specs)
@@ -66,16 +66,15 @@ checks the VERSION pin matches the vendored bundle and that every page
 rendering a live diagram carries a CSP class that actually allows Mermaid's
 runtime-generated inline styles (see `scripts/csp.py`).
 
-The reviewed vendor pin is 12.4.1. The entry module and chunks come from the
-[official npm release archive](https://registry.npmjs.org/mermaid/-/mermaid-12.4.1.tgz)
-with verified integrity `sha512-8uCLCSeow+N6CrNzAB54lbNFipC1DOPXZeOTeSlfvJaNUohg0A9eebmJNxs4Ik/OyEDqmF2thvyCzkwkmNnTtg==`.
-Initialization explicitly retains the
-previous dagre layout, default/classic appearance and 200px flowchart label
-wrapping, with per-diagram front matter taking precedence. Mermaid 12 targets
-ES2024 and Safari 17.4+. Native page-map disclosures and links remain available
-when diagram rendering is unavailable. See the
-[compatibility review](assets/docs/mermaid-12-compatibility-2026-10-14.md) for
-provenance, browser checks and unverified coverage.
+The reviewed vendor pin is 13.0.0. The directory is a byte-identical copy of
+OverKill Hill's: the publisher's `@mermaid-js/mermaid-max` build, the chunks it
+loads, and `mermaid.esm.min.mjs`, a small site entry that stops the bundle from
+rendering on its own. OverKill Hill's
+[upgrade review](https://github.com/OKHP3/OverKill-Hill/blob/main/assets/docs/mermaid-13-review.md)
+records the package, its integrity hash and the changes from version 12.
+Mermaid 13 needs a current browser. Native page-map disclosures and links remain
+available when diagram rendering is unavailable. Firefox, WebKit and Safari were
+not tested.
 
 ## Analytics and typography
 

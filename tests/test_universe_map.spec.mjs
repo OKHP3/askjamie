@@ -303,16 +303,10 @@ const addConnectorReadabilityFixtures = async group => group.locator("svg").eval
     { name: "reverse", dasharray: "none", markerDirections: ["start"] },
     { name: "two-way", dasharray: "none", markerDirections: ["start", "end"] },
   ];
-  const sourceConnector = svg.querySelector(
-    "path.flowchart-link[marker-end], path.flowchart-link[marker-start]"
-  );
-  const sourceDirection = ["marker-end", "marker-start"]
-    .find(direction => sourceConnector?.hasAttribute(direction));
-  const sourceMarkerId = sourceConnector?.getAttribute(sourceDirection)
-    ?.match(/url\(["']?#([^"')]+)["']?\)/)?.[1];
-  const sourceMarker = sourceMarkerId
-    ? [...svg.querySelectorAll("marker")].find(marker => marker.id === sourceMarkerId)
-    : null;
+  // Mermaid 13 draws each arrowhead as a path.marker beside its line.
+  const sourceConnector = [...svg.querySelectorAll("g.flowchart-link")]
+    .find(connector => connector.querySelector(":scope > path.marker"));
+  const sourceMarker = sourceConnector?.querySelector(":scope > path.marker");
   if (!sourceConnector || !sourceMarker) {
     throw new Error(
       "Controlled connector fixtures require a rendered flow path and marker"
@@ -322,51 +316,42 @@ const addConnectorReadabilityFixtures = async group => group.locator("svg").eval
   return fixtureDefinitions.map(({ name, dasharray, markerDirections }) => {
     const directions = markerDirections ?? ["end"];
     let connector = svg.querySelector(
-      `path.flowchart-link[data-test-connector-fixture="${name}"]`
+      `g.flowchart-link[data-test-connector-fixture="${name}"]`
     );
     if (!connector) {
       connector = sourceConnector.cloneNode(true);
       connector.dataset.testConnectorFixture = name;
-      connector.removeAttribute("marker-start");
-      connector.removeAttribute("marker-end");
+      connector.querySelectorAll(":scope > path.marker").forEach(marker => marker.remove());
       sourceConnector.parentElement.append(connector);
     }
     const markers = directions.map(direction => {
-      let marker = [...svg.querySelectorAll("marker")]
-        .find(candidate =>
-          candidate.dataset.testConnectorFixture === name &&
-          candidate.dataset.testConnectorFixtureDirection === direction
-        );
+      let marker = connector.querySelector(`:scope > path.marker[data-test-connector-fixture-direction="${direction}"]`);
       if (!marker) {
         marker = sourceMarker.cloneNode(true);
-        marker.id = `${sourceMarker.id}-test-${name}-${direction}`;
-        marker.dataset.testConnectorFixture = name;
         marker.dataset.testConnectorFixtureDirection = direction;
-        sourceMarker.parentElement.append(marker);
+        connector.append(marker);
       }
-      connector.setAttribute(`marker-${direction}`, `url(#${marker.id})`);
       return marker;
     });
+    const line = connector.querySelector(":scope > path:not(.marker)");
     if (name === "opaque" || name === "translucent" ||
         name === "paint-translucent") {
       const dark = document.documentElement.getAttribute("data-color-scheme") === "dark";
       const paint = dark ? "#fff" : "#000";
-      connector.style.stroke = paint;
-      connector.style.strokeOpacity = name === "paint-translucent" ? "0.25" : "1";
-      connector.style.opacity = name === "translucent" ? "0.25" : "1";
+      line.style.stroke = paint;
+      line.style.strokeOpacity = name === "paint-translucent" ? "0.25" : "1";
+      line.style.opacity = name === "translucent" ? "0.25" : "1";
       for (const marker of markers) {
-        for (const path of marker.querySelectorAll("path")) {
-          path.style.fill = paint;
-          path.style.fillOpacity = name === "paint-translucent" ? "0.25" : "1";
-          path.style.opacity = name === "translucent" ? "0.25" : "1";
-        }
+        marker.style.fill = paint;
+        marker.style.fillOpacity = name === "paint-translucent" ? "0.25" : "1";
+        marker.style.opacity = name === "translucent" ? "0.25" : "1";
       }
     } else {
-      connector.style.strokeDasharray = dasharray;
+      line.style.strokeDasharray = dasharray;
     }
     return {
       name,
-      dasharray: getComputedStyle(connector).strokeDasharray,
+      dasharray: getComputedStyle(line).strokeDasharray,
       markerDirections: directions.map(direction => `marker-${direction}`),
     };
   });
@@ -521,15 +506,16 @@ const assertSvgLabelContrast = async (group, theme) => {
           ratio: ratio(foreground, background),
         }];
       });
-    const connectorElements = [...root.querySelectorAll("svg path.flowchart-link")];
+    const connectorElements = [...root.querySelectorAll("svg g.flowchart-link")];
     const flowConnectors = connectorElements.map((connector, index) => {
-      const style = getComputedStyle(connector);
+      const line = connector.querySelector(":scope > path:not(.marker)");
+      const style = getComputedStyle(line);
       const foreground = style.stroke;
-      const chain = opacityChain(connector);
+      const chain = opacityChain(line);
       const strokeOpacity = Number(style.strokeOpacity || 1);
       const effectiveOpacity = chain.combined * strokeOpacity;
       return {
-        element: `svg .edgePaths path.flowchart-link:nth-of-type(${index + 1})`,
+        element: `svg .edgePaths g.flowchart-link:nth-of-type(${index + 1})`,
         foreground,
         background: paperBackground,
         ratio: contrastAfterOpacity(foreground, paperBackground, effectiveOpacity),
@@ -542,61 +528,48 @@ const assertSvgLabelContrast = async (group, theme) => {
         fixture: connector.dataset.testConnectorFixture ?? null,
       };
     });
-    const markerReferences = connectorElements.flatMap((connector, connectorIndex) =>
-      ["marker-start", "marker-end"].flatMap(direction => {
-        const markerId = connector.getAttribute(direction)
-          ?.match(/url\(["']?#([^"')]+)["']?\)/)?.[1];
-        return markerId ? [{ markerId, direction, connector, connectorIndex }] : [];
-      })
-    );
-    const markerIds = [...new Set(markerReferences.map(reference => reference.markerId))];
-    const arrowheads = markerReferences.flatMap(
-      ({ markerId, direction, connector, connectorIndex }) => {
+    const arrowheads = connectorElements.flatMap((connector, connectorIndex) => {
       const connectorElement =
-        `svg .edgePaths path.flowchart-link:nth-of-type(${connectorIndex + 1})`;
-      const marker = [...root.querySelectorAll("svg marker")]
-        .find(candidate => candidate.id === markerId);
-      if (!marker) {
+        `svg .edgePaths g.flowchart-link:nth-of-type(${connectorIndex + 1})`;
+      const markers = [...connector.querySelectorAll(":scope > path.marker")];
+      if (!markers.length) {
         return [{
-          element: `svg marker#${markerId} (${direction})`,
-          direction,
-          connectorElement,
+          element: `${connectorElement} path.marker (missing)`,
+          direction: "marker-end",
+          connectorElement: connectorElement,
           foreground: null,
           background: paperBackground,
           ratio: null,
           fixture: connector.dataset.testConnectorFixture ?? null,
         }];
       }
-      return [...marker.querySelectorAll("path")].flatMap((path, pathIndex) => {
+      return markers.flatMap((path, pathIndex) => {
+        const direction = `marker-${path.dataset.testConnectorFixtureDirection ?? "end"}`;
         const style = getComputedStyle(path);
-        const markerChain = opacityChain(path, marker);
-        const connectorChain = opacityChain(connector);
+        const chain = opacityChain(path);
         return ["fill", "stroke"].flatMap(property => {
           const foreground = style[property];
-          if (foreground === "none" || !rgb(foreground)) return [];
+          if (foreground === "none") return [];
           const paintOpacity = Number(style.getPropertyValue(`${property}-opacity`) || 1);
-          const effectiveOpacity = connectorChain.combined *
-            markerChain.combined * paintOpacity;
+          const effectiveOpacity = chain.combined * paintOpacity;
           return [{
-            element: `svg marker#${markerId} path:nth-of-type(${pathIndex + 1}) ` +
-              `${property} (${direction})`,
+            element: `${connectorElement} path.marker:nth-of-type(${pathIndex + 2}) ${property}`,
             direction,
-            connectorElement,
+            connectorElement: connectorElement,
             foreground,
             background: paperBackground,
-            effectiveOpacity,
+            effectiveOpacity: effectiveOpacity,
             opacityValues: {
-              connectorElementChain: connectorChain.values,
-              markerElementChain: markerChain.values,
+              elementChain: chain.values,
               paintOpacity: style.getPropertyValue(`${property}-opacity`),
             },
             ratio: contrastAfterOpacity(foreground, paperBackground, effectiveOpacity),
-            fixture: marker.dataset.testConnectorFixture ?? null,
+            fixture: connector.dataset.testConnectorFixture ?? null,
           }];
         });
       });
     });
-    return { nodeLabels, nodeFills, edgeLabels, flowConnectors, arrowheads, markerIds };
+    return { nodeLabels, nodeFills, edgeLabels, flowConnectors, arrowheads };
   });
   assert.ok(evidence.nodeLabels.length, `${theme}: rendered SVG has no node labels`);
   for (const sample of evidence.nodeLabels) {
@@ -686,7 +659,7 @@ const assertSvgLabelContrast = async (group, theme) => {
         `(dasharray=${sample.dasharray}, opacity_values=${JSON.stringify(sample.opacityValues)}): ` +
         `${JSON.stringify(sample)}`);
   }
-  assert.ok(evidence.markerIds.length && evidence.arrowheads.length,
+  assert.ok(evidence.arrowheads.length,
     `${theme}: direction=marker-start|marker-end element=svg marker reference ` +
       `has no measurable arrowheads`);
   for (const sample of evidence.arrowheads.filter(
@@ -1184,7 +1157,7 @@ try {
       for (let i = 0; i < await groups.count(); i++) {
         const group = groups.nth(i);
         await group.locator("summary").click();
-        await group.locator(".mermaid").scrollIntoViewIfNeeded();
+        await group.locator(".mermaid:not(svg)").scrollIntoViewIfNeeded();
         await group.locator("svg .node").first().waitFor({ timeout: 20000 });
         await page.waitForFunction(element => element.querySelectorAll("svg a[href]").length === element.querySelectorAll("a[data-universe-node]").length, await group.elementHandle());
         assert.equal(await group.locator("svg .node").count(), report.diagrams[i].nodes.length);
@@ -1195,11 +1168,11 @@ try {
           return `${node.title} (${node.status})`.replace(/\s+/g, " ").trim();
         });
         assert.deepEqual(labels.map(value => value.replace(/\s+/g, " ").trim()).sort(), expectedLabels.sort(), "Mermaid must decode titles and symbols exactly");
-        const colors = await group.locator(".nodeLabel p").first().evaluate(e => [getComputedStyle(e).color, getComputedStyle(e.closest(".node").querySelector("rect")).fill]);
+        const colors = await group.locator(".nodeLabel").first().evaluate(e => [getComputedStyle(e).color, getComputedStyle(e.closest(".node").querySelector("rect")).fill]);
         assert.notEqual(colors[0], "rgb(0, 0, 0)", "Node text must use the brand foreground");
         assert.notEqual(colors[0], colors[1], "Node text must differ from its surface");
         assert.equal(await group.locator("svg a[href^='/']").count(), report.diagrams[i].nodes.length);
-        assert.ok(await group.locator(".mermaid").evaluate(element => element.inert), "Decorative hidden diagrams must be inert");
+        assert.ok(await group.locator(".mermaid:not(svg)").evaluate(element => element.inert), "Decorative hidden diagrams must be inert");
         const scrollWrap = group.locator(".mermaid-scroll-wrap");
         assert.ok(await scrollWrap.evaluate(element => !element.inert), "Scroll container must remain interactive");
         if (width === 390 && await scrollWrap.evaluate(element => element.scrollWidth > element.clientWidth)) {
@@ -1455,7 +1428,7 @@ try {
     for (let i = 0; i < await groups.count(); i++) {
       const group = groups.nth(i);
       await group.locator("summary").click();
-      await group.locator(".mermaid").scrollIntoViewIfNeeded();
+      await group.locator(".mermaid:not(svg)").scrollIntoViewIfNeeded();
       await group.locator("svg .node").first().waitFor({ timeout: 20000 });
       await addEdgeLabelReadabilityFixture(group);
       const evidence = await assertSvgLabelContrast(group, "forced-colors");
@@ -1779,9 +1752,9 @@ try {
     noJsSummaryFocus.contrast !== null && noJsSummaryFocus.contrast >= 3,
   `no-JavaScript forced-colors: disclosure-summary keyboard focus is not visible: ` +
     JSON.stringify(noJsSummaryFocus));
-  assert.equal(await noJs.locator(".universe-map-group[open] .mermaid").first().evaluate(e => getComputedStyle(e).visibility), "hidden", "Raw diagram syntax must stay hidden without JavaScript");
-  await noJs.locator(".universe-map-group[open] .mermaid").first().evaluate(e => e.setAttribute("data-processed", "true"));
-  assert.equal(await noJs.locator(".universe-map-group[open] .mermaid").first().evaluate(e => getComputedStyle(e).visibility), "hidden", "Mermaid's early processed flag must not expose source before SVG insertion");
+  assert.equal(await noJs.locator(".universe-map-group[open] .mermaid:not(svg)").first().evaluate(e => getComputedStyle(e).visibility), "hidden", "Raw diagram syntax must stay hidden without JavaScript");
+  await noJs.locator(".universe-map-group[open] .mermaid:not(svg)").first().evaluate(e => e.setAttribute("data-processed", "true"));
+  assert.equal(await noJs.locator(".universe-map-group[open] .mermaid:not(svg)").first().evaluate(e => getComputedStyle(e).visibility), "hidden", "Mermaid's early processed flag must not expose source before SVG insertion");
   const noMermaid = await browser.newPage();
   await noMermaid.route(
     url => url.pathname === "/assets/vendor/mermaid/mermaid.esm.min.mjs",
@@ -1933,7 +1906,7 @@ try {
     "A downward vertical page swipe must not open another page-map group");
   await narrow.setViewportSize({ width: 320, height: 400 });
   await narrow.waitForTimeout(50);
-  await narrowGroup.locator(".mermaid").scrollIntoViewIfNeeded();
+  await narrowGroup.locator(".mermaid:not(svg)").scrollIntoViewIfNeeded();
   const landscapePageScrollBeforeSwipe = await narrow.evaluate(() => window.scrollY);
   await narrow.evaluate(() => {
     window.__universeQaMapLinkActivationDuringVerticalSwipe = null;

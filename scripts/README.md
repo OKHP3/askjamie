@@ -28,7 +28,6 @@ cannot be mistaken for current pipeline commands.
 | `experience-qa.cjs` | active | Focused Playwright checks for AskJamie search, resilient content visibility, and footer contrast |
 | `post-merge.sh` | active | Post-merge rebuild and validation hook |
 | `capture-visual-baseline.mjs` | active | Capture the dated visual reference set |
-| `check-public-gpt-links.py` | active | Manual probe of retired AskJamie and BrandGuard GPT addresses; not proof of access |
 | `lighthouse-routes.mjs` | active | Run four-route desktop/mobile passes, optional complete desktop repeats, or repeated BrandGuard mobile samples |
 
 The following scripts are **reference-only**. They may still be useful for a
@@ -123,22 +122,6 @@ are terminal. Requests ask for identity encoding and responses must honor it.
 JSON and Markdown reports stay outside the public artifact and are retained by
 an always-running upload step. The independent scheduled hosted browser smoke
 test remains separate from this exact-deployment sample.
-
-## Public GPT reachability
-
-Run `python3 scripts/check-public-gpt-links.py` only to inspect the
-retired ChatGPT addresses. No public page links to them. `reachable` means the
-final response is 2xx or 3xx, which does not prove that a visitor can open the
-GPT: all 13 probed addresses still answered 200 on December 30, 2026,
-after retirement.
-`broken_or_unpublished` covers 404/410, while `authentication_or_private`
-covers 401/403. `transient_service` covers rate limits and 5xx responses;
-`transient_network` covers timeouts and connection failures. Investigate and
-rerun transient results before treating them as destination status changes. The
-manual workflow uses `--retries 2`, which retries only those two transient
-classes and never retries a 401/403 or 404/410 destination result.
-This probe never edits site content and is intentionally not part of the
-static `check-links.py` run.
 
 ## Google Fonts runtime policy
 
