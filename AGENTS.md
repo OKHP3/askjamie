@@ -436,7 +436,9 @@ an independently hosted URL or human acceptance.
 On a successful push to `main`, the workflow
 prepares `.scratch/pages-release/` and passes that exact commit-named artifact
 to a deploy job that depends on validation. The isolated deploy runner downloads
-that artifact into `dist-pages/`. `CNAME` declares `askjamie.bot`.
+that artifact into `dist-pages/`. Before publishing, the runner checks the live
+`main` ref. A superseded commit can finish validation, and only the current
+commit can publish. `CNAME` declares `askjamie.bot`.
 
 After the Pages action succeeds, `scripts/check-deployed-pages.py` compares four
 served files with the exact downloaded artifact and checks three representative
