@@ -457,8 +457,7 @@ browser engines, or human spoken output. For local use of
 evidence home. See `scripts/README.md` for the fixture command and scope.
 
 `hosted-js-smoke.yml` provides a separate scheduled hosted check with retained
-reports. `public-gpt-links.yml` is a manual probe of retired GPT addresses; a
-200 response there does not prove access. Their presence does not
+reports. Its presence does not
 prove the most recent run passed. `.replit` still declares `publicDir = "."`
 for a separate Replit deployment configuration; that is not the GitHub Pages
 artifact boundary. No Replit publication is implied by the local preview.

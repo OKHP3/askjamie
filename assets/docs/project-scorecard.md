@@ -23,7 +23,7 @@ artifact passed the repository release workflow and deployed successfully.
 | Universe diagram | Locally vendored Mermaid 13.0.0, browser initialization, and a static fallback. |
 | Release pipeline | `.github/workflows/validate.yml` validates structure, fingerprints, links, Python tests, search freshness, browser responsive behavior, smoke behavior, and canonical audit before packaging and dependent Pages deployment. |
 | Release boundary | `scripts/prepare-pages-artifact.py` constructs an allowlisted artifact. Use its current manifest for file counts, not a copied historical total. |
-| Hosted checks | A scheduled hosted JavaScript workflow and a manual probe of retired GPT addresses retain diagnostics. Their existence does not prove any particular hosted run passed. |
+| Hosted checks | A scheduled hosted JavaScript workflow retains diagnostics. Its existence does not prove any particular hosted run passed. |
 
 ## October 22 closeout verification
 
