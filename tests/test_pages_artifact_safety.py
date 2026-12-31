@@ -259,6 +259,52 @@ class PagesArtifactSafetyTests(unittest.TestCase):
         self.assertIn("path: artifacts/deployed-pages", after_deploy)
         self.assertIn("retention-days: 90", after_deploy)
 
+    def test_pages_deployment_rejects_superseded_commits_after_joining_the_queue(self):
+        workflow = (SCRIPT.parent.parent / ".github/workflows/validate.yml").read_text()
+        deploy = workflow.split("  deploy:", 1)[1]
+        self.assertIn("queue: max", deploy)
+        gate = "Confirm the validated commit is still main"
+        self.assertLess(deploy.index("Download validated Pages artifact"), deploy.index(gate))
+        publish = deploy.split("- name: Deploy to GitHub Pages", 1)[1].split("- name:", 1)[0]
+        self.assertIn("if: steps.current_main.outputs.is_current == 'true'", publish)
+        probe = deploy.split("- name: Verify served sample against deployed artifact", 1)[1].split("- name:", 1)[0]
+        self.assertIn("if: steps.deployment.outcome == 'success'", probe)
+
+        script = workflow_run_script(workflow, gate)
+        gh = self.base / "gh"
+        gh.write_text(
+            "#!/bin/bash\n"
+            "[[ \"$*\" == \"api repos/OKHP3/askjamie/git/ref/heads/main --jq .object.sha\" ]] || exit 2\n"
+            "printf '%s\\n' \"$MOCK_MAIN_SHA\"\n"
+            "exit \"$MOCK_API_STATUS\"\n",
+            encoding="utf-8",
+        )
+        gh.chmod(0o700)
+        revision = "a" * 40
+        output = self.base / "output"
+        summary = self.base / "summary"
+        env = {
+            **os.environ, "PATH": str(self.base) + os.pathsep + os.environ["PATH"],
+            "GITHUB_REPOSITORY": "OKHP3/askjamie", "GITHUB_SHA": revision,
+            "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(summary),
+        }
+        for current, status, expected in (
+            (revision, "0", "is_current=true"),
+            ("b" * 40, "0", "is_current=false"),
+            ("", "1", None),
+            ("invalid-ref", "0", None),
+        ):
+            with self.subTest(current=current, status=status):
+                output.unlink(missing_ok=True)
+                result = run_workflow_script(script, self.root, env | {"MOCK_MAIN_SHA": current, "MOCK_API_STATUS": status})
+                if expected is None:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertFalse(output.exists())
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(output.read_text().strip(), expected)
+        self.assertIn("Skipped publishing", summary.read_text())
+
     def test_pages_handoff_names_validation_attempt_and_reuses_its_identity(self):
         workflow = (SCRIPT.parent.parent / ".github/workflows/validate.yml").read_text()
         create_name = workflow_run_script(workflow, "Name the Pages artifact for this validation attempt")
