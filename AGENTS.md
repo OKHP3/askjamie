@@ -35,6 +35,12 @@ agree with the current facts here. `.github/copilot-instructions.md` contains
 general Copilot response guidance. A more specific instruction file would
 apply only within its directory.
 
+When this guide is silent on language, file naming, stray files, `.gitignore`,
+or general guardrails, follow Sections 0, 1, 2.1, 3, 4, and 7 of
+[OverKill Hill's `AGENTS.md`](https://github.com/OKHP3/OverKill-Hill/blob/main/AGENTS.md).
+This guide wins where the two differ. When you add a deliberate difference, call
+it an override and give the reason.
+
 ## 2. Project understanding
 
 ### Confirmed purpose
@@ -155,8 +161,10 @@ pages including two utilities, 27 content routes, and 216 responsive
 route/viewport checks. The update introduced a transition dialog. The November 27
 update removed it from the homepage and dedicated GPT pages. The inline notices
 and links remain available without JavaScript.
-Published GPT names and links remain historical source references. A notice
-does not establish a tested or available replacement skill or plugin.
+Published GPT names remain historical references. A notice does not establish a
+tested or available replacement skill or plugin. OpenAI retired custom GPTs on
+December 11, 2026 for most accounts and workspaces, so public pages and
+templates do not link to `chatgpt.com/g/` destinations. Link to `/whats-next/`.
 
 The October 6, 2026 Replit integration keeps 27 content routes and expands
 responsive QA to ten viewports, including 320px and 360px, for 270
@@ -447,8 +455,9 @@ browser engines, or human spoken output. For local use of
 `scripts/check-deployed-hero-styles.mjs`, set `--output` to the approved private
 evidence home. See `scripts/README.md` for the fixture command and scope.
 
-`hosted-js-smoke.yml` and `public-gpt-links.yml` provide separate scheduled
-hosted and outbound checks with retained reports. Their presence does not
+`hosted-js-smoke.yml` provides a separate scheduled hosted check with retained
+reports. `public-gpt-links.yml` is a manual probe of retired GPT addresses; a
+200 response there does not prove access. Their presence does not
 prove the most recent run passed. `.replit` still declares `publicDir = "."`
 for a separate Replit deployment configuration; that is not the GitHub Pages
 artifact boundary. No Replit publication is implied by the local preview.
@@ -532,8 +541,8 @@ quality commands, public path list, brand contract, or known risks change.
 Record dated audit results as dated evidence. Keep historical reports in
 `assets/docs/` and avoid copying stale counts into current guidance.
 
-Structural changes to shared governance sections may need to be synchronized
-with the related OverKill Hill P3 and Glee-fully repositories. Confirm scope
+Change a shared governance rule in the OverKill Hill P3 `AGENTS.md` first. Its
+propagation rule says which other repositories to check. Confirm scope
 before making cross-repository changes.
 
 At the end of work, summarize what changed, why it changed, which checks ran,

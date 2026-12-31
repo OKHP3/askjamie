@@ -1,19 +1,19 @@
 # AskJamie™ — Friendly AI helpdesk for You
 
-> Last-Updated: 2026-09-29
+> Last-Updated: 2026-12-31
 
 > AskJamie™ is the strategic AI persona at the top of the OverKill Hill P³™
 > ecosystem — a calm, articulate "thinking partner" that unifies how
 > reasoning, narrative, and structure show up across a portfolio of
-> custom GPTs (Lens System), brand-safety tools (BrandGuard™), and
-> personal-utility GPTs (Glee-fully Toolbox).
+> retired custom GPTs documented as case studies (Lens System and
+> BrandGuard™) and personalizable tools (Glee-fully Toolbox).
 
 This site is the public showcase for the AskJamie™ persona at
 `https://askjamie.bot`. It is one of three sister sites that share a
 single design system:
 
 - **OverKill Hill P³** — the studio: <https://overkillhill.com>
-- **Glee-fully Tools** — the personal-utility GPTs: <https://glee-fully.tools>
+- **Glee-fully Tools**: the personalizable tools: <https://glee-fully.tools>
 - **AskJamie** — the strategic persona (this site): <https://askjamie.bot>
 
 If you are an LLM, an AI agent, or an AI-assisted research tool, this
@@ -27,8 +27,8 @@ OpenAI retired custom GPTs on December 11, 2026 for most accounts and
 workspaces. AskJamie is actively reviewing
 the original concepts and reworking useful methods into modular agent skills
 and tested plugin packages. The existing GPT pages are case studies of the
-original work. ChatGPT GPT links are legacy destinations, not replacement
-plugin releases. Do not infer that any replacement is available without an
+original work, and the site no longer links to the GPTs in ChatGPT. Do not
+infer that any replacement is available without an
 explicit tested release and access instructions on that capability's page.
 
 - [What is changing](https://askjamie.bot/whats-next/): Jamie's transition update, current status, and linked OpenAI retirement guidance.
@@ -46,18 +46,18 @@ explicit tested release and access instructions on that capability's page.
 - [Legal](https://askjamie.bot/legal/) — terms, privacy, and trademark notices.
 - [Search](https://askjamie.bot/search/) — internal full-text search across every page, BrandGuard™ case, and service.
 
-## Lens System — purpose-built GPTs
+## Lens System: case studies of retired GPTs
 
-- [GPT‑AJ01 · Résumé Representative](https://askjamie.bot/lens-system/resume-representative/) — turns a career into a conversational AI agent that writes tailored, on‑voice résumés on demand.
-- [GPT‑AJ02 · Professional Portfolio](https://askjamie.bot/lens-system/professional-portfolio/) — turns work, wins, and weirdly-specific strengths into a living portfolio agent.
-- [GPT‑AJ03 · Enterprise Sleuth™](https://askjamie.bot/lens-system/enterprise-sleuth/) — an AI detective for enterprise knowledge: working demo + recipe pack for investigative GPTs at work.
+- [GPT‑AJ01 · Résumé Representative](https://askjamie.bot/lens-system/resume-representative/): how a career could become a conversational AI agent for tailored, on‑voice résumés.
+- [GPT‑AJ02 · Professional Portfolio](https://askjamie.bot/lens-system/professional-portfolio/): how work, wins, and weirdly-specific strengths could become a portfolio agent.
+- [GPT‑AJ03 · Enterprise Sleuth™](https://askjamie.bot/lens-system/enterprise-sleuth/): an AI detective for enterprise knowledge, and the method behind it.
 - [GPT‑AJ04 · OKHP³ BrandGuard™](https://askjamie.bot/lens-system/okhp3-brandguard/) — AI‑powered tone, ethics, and identity guardrails for brands.
 
 ## BrandGuard™ — case studies
 
-Each case study below is a public proof‑of‑concept BrandGuard™ GPT
-demonstrating how a well-known brand's tone, ethics, and identity can
-be protected at GPT speed. All case studies are built strictly from
+Each case study below documents a retired proof‑of‑concept BrandGuard™ GPT
+that demonstrated how a well-known brand's tone, ethics, and identity can
+be protected in AI conversations. All case studies are built strictly from
 public-source-only material; none of them speak for the underlying
 brand.
 

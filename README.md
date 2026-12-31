@@ -14,7 +14,7 @@ This repository is itself a portfolio artifact — a proof of what intentional, 
 
 - **Static-site discipline**: pure HTML/CSS/JS with no application compilation or client framework. Validation and allowlisted artifact preparation run before GitHub Pages deployment.
 - **LLM discoverability** — `llms.txt` follows the emerging convention for AI-crawler entry points; every canonical URL is listed and machine-readable.
-- **GPT portfolio packaging** — each Lens System page is a self-contained case study for a custom GPT, structured for both human and AI readers.
+- **GPT portfolio packaging**: each Lens System page is a self-contained case study of a custom GPT that OpenAI has since retired, structured for both human and AI readers.
 - **BrandGuard™ concept development** — 13 public-information proofs-of-concept showing how brand AI safety guardrails are designed and documented.
 - **Agent-assisted build culture** — the site was built and maintained with the Replit AI agent; every quality gate, script, and audit convention was co-designed for that workflow.
 
@@ -29,7 +29,7 @@ legal/                # Legal — terms, privacy, BrandGuard™ disclaimer
 how-askjamie-works/    # How the Lens System works and where its limits are
 found-ry/             # Feature page for the private local capability workbench
 search/               # Site Search — full-text client-side search
-lens-system/          # Lens System hub — four purpose-built GPTs
+lens-system/          # Lens System hub: four retired GPTs, kept as case studies
   resume-representative/     # GPT-AJ01
   professional-portfolio/    # GPT-AJ02
   enterprise-sleuth/         # GPT-AJ03
@@ -82,7 +82,8 @@ provenance, browser checks and unverified coverage.
 GA4 is intentionally loaded unconditionally from each public page shell with
 measurement ID `G-MT9Y10YY0G`. `assets/js/app.js` provides the no-op-safe
 `askJamieTrack` wrapper and records `search_open`, `gpt_click`, and
-`inquiry_click` when the browser's analytics function is available. The Legal
+`inquiry_click` when the browser's analytics function is available. Public pages
+no longer link to ChatGPT GPTs, so `gpt_click` has nothing to record today. The Legal
 page discloses this behavior. The repository contains no visitor export, so
 it can prove the instrumentation exists but cannot prove visitor counts,
 engagement, conversions, or funnel rates.
@@ -105,9 +106,9 @@ for canonical tooling, removed duplicates, validation, and activation steps.
 ## What It Builds
 
 - **Lens System** — a modular portfolio of AI case studies and GPT prototypes, each solving a real-world problem
-- **BrandGuard™ Series** — custom GPT proofs-of-concept demonstrating how brands can own their AI voice before drift defines it (LEGO, Starbucks, Builders FirstSource, Brooks Running, Ping, and more)
-- **Enterprise Sleuth™** — a working demo and recipe pack for building in-house AI investigator tools
-- **Résumé Representative** — an AI-assisted professional portfolio tool
+- **BrandGuard™ Series**: retired custom GPT proofs-of-concept that demonstrated how brands can own their AI voice before drift defines it (LEGO, Starbucks, Builders FirstSource, Brooks Running, Ping, and more)
+- **Enterprise Sleuth™**: a retired GPT demo, with the method for building in-house AI investigator tools
+- **Résumé Representative**: a retired GPT prototype for explaining a career in conversation
 
 ## Why It Matters
 
@@ -144,6 +145,12 @@ The preview serves static source files without compilation. Release validation
 uses development tools, and GitHub Actions prepares an allowlisted artifact
 before publication. See `assets/docs/project-scorecard.md` for commands and
 current evidence limitations.
+
+## Where this fits
+
+This repository is the public AskJamie site. New AskJamie capabilities start in **AskJamie FoundRy**, the local workbench where assistants, decision guides and workflows are shaped and tested. Its [feature page](https://askjamie.bot/found-ry/) explains what it does.
+
+[AskJamie Concierge](https://github.com/OKHP3/askjamie-concierge) is a separate app. Describe a task, and it recommends an agent skill from its own small reviewed catalog and explains how to install it. [Skillz](https://github.com/OKHP3/skillz) is the full skill catalog that every OverKill Hill P³ project shares.
 
 ## Explore
 

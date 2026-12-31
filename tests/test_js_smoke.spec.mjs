@@ -511,8 +511,20 @@ try {
 
   // Exercise a formerly blocking app page and prove the brand module runs
   // once, after the app, through its fingerprinted dynamic import.
+  // Public pages no longer link to retired GPTs, so the gpt_click handler is
+  // checked against a link added to this response only.
+  const analyticsRoute = `${baseUrl}/lens-system/resume-representative/`;
+  await page.route(analyticsRoute, async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    check(!body.includes("chatgpt.com/g/"), "The published page must not link to a retired GPT");
+    await route.fulfill({
+      response,
+      body: body.replace("</main>", '<a href="https://chatgpt.com/g/analytics-fixture">Fixture</a></main>'),
+    });
+  });
   brandRequests.length = 0;
-  await page.goto(`${baseUrl}/lens-system/resume-representative/`, { waitUntil: "domcontentloaded" });
+  await page.goto(analyticsRoute, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => typeof window.askJamieTrack === "function");
   check(brandRequests.length === 1 && /\?v=[a-f0-9]{8}$/.test(brandRequests[0]),
     "Brand analytics must load once through its content fingerprint");
@@ -528,6 +540,7 @@ try {
   });
   check(trackedEvents.filter((args) => args[0] === "event" && args[1] === "gpt_click").length === 1,
     "A GPT click must produce exactly one existing analytics event");
+  await page.unroute(analyticsRoute);
 
   const aboutPath = "/about/";
   for (const colorScheme of ["light", "dark"]) {
