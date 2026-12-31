@@ -11,7 +11,7 @@ Usage:
     python3 scripts/sync-theme-css.py --check            # is the local copy untouched?
 
 Nothing is written when a check fails. When a follow-up step fails, the files are
-new but the record is not, so the next run repeats the steps. Exit codes: 0 done or
+new but the record is gone, so the next run repeats the steps. Exit codes: 0 done or
 already current, 1 when a check or a step failed.
 """
 
@@ -89,10 +89,10 @@ def check_theme(css: str) -> None:
 
 def check_local(root: Path) -> None:
     """Refuse to overwrite an edit that was made here instead of at the source."""
-    record = root / RECORD
-    if not record.exists():
-        raise SyncError(f"{RECORD} is missing, so local edits cannot be ruled out")
-    if json.loads(record.read_text(encoding="utf-8"))["sha256"] != digest((root / THEME).read_bytes()):
+    sha256 = recorded(root)
+    if sha256 is None:
+        raise SyncError(f"{RECORD} is missing or damaged, so local edits cannot be ruled out")
+    if sha256 != digest((root / THEME).read_bytes()):
         raise SyncError(f"{THEME} was edited in this repository. Move the edit to OverKill Hill's {THEME} first")
 
 
@@ -119,8 +119,10 @@ def collect(repo: Path, sha: str, root: Path) -> dict[str, bytes]:
 
 
 def recorded(root: Path) -> str | None:
-    record = root / RECORD
-    return json.loads(record.read_text(encoding="utf-8"))["sha256"] if record.exists() else None
+    try:
+        return json.loads((root / RECORD).read_text(encoding="utf-8"))["sha256"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 def sync(root: Path, source: str, revision: str | None, force: bool = False) -> list[str]:
@@ -136,6 +138,7 @@ def sync(root: Path, source: str, revision: str | None, force: bool = False) -> 
                if not (root / path).exists() or digest((root / path).read_bytes()) != digest(data)]
     if not changed and recorded(root) == theme:
         return []
+    (root / RECORD).unlink(missing_ok=True)  # a run that stops halfway leaves no record
     for path in changed:
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         (root / path).write_bytes(files[path])

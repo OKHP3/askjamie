@@ -97,6 +97,23 @@ class SyncThemeCssTests(unittest.TestCase):
         sync.check_local(self.site)
         self.assertEqual(self.run_sync(), [])
 
+    def test_a_failed_forced_run_is_repeated_too(self):
+        self.run_sync()
+        hook = self.site / sync.HOOKS[-1]
+        hook.write_text("raise SystemExit(1)\n", encoding="utf-8")
+        self.theme.write_text("edited {}\n", encoding="utf-8")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_sync(force=True)
+        hook.write_text("", encoding="utf-8")
+        self.assertEqual(self.run_sync(), [sync.RECORD])
+
+    def test_a_damaged_record_is_refused_or_repaired(self):
+        (self.site / sync.RECORD).write_text("<<<<<<< HEAD\n", encoding="utf-8")
+        with self.assertRaisesRegex(sync.SyncError, "damaged"):
+            self.run_sync()
+        self.run_sync(force=True)
+        sync.check_local(self.site)
+
     def test_a_copy_made_by_hand_gets_its_record(self):
         self.theme.write_text(GOOD, encoding="utf-8")
         self.assertIn(sync.RECORD, self.run_sync())
