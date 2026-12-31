@@ -5,6 +5,8 @@ All notable changes to the **AskJamie™** public repository are recorded here.
 ## [Unreleased]
 
 ### Changed
+- Added the OverKill Hill P³ Discord invite to the Connect list in every footer,
+  after YouTube. The three sites share that server.
 - Removed every link to a ChatGPT GPT or private ChatGPT project from public
   pages and templates. OpenAI retired custom GPTs on December 11, 2026 for most
   accounts and workspaces. Former links now go to `/whats-next/`.
