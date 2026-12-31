@@ -19,6 +19,8 @@ All notable changes to the **AskJamie™** public repository are recorded here.
   something a visitor could build today.
 - Removed the GPT link probe (`check-public-gpt-links.py`) and its workflow. The
   GPTs are retired, and a 200 response no longer meant that a visitor could open one.
+- Took the Enterprise Sleuth recipe pack and white-glove offer off the site. The
+  offer is paused. Reverting the pull request that made this change restores it.
 - `theme.css` is now the same file as on OverKill Hill. The site looks the same, except that a menu taller than the
   window can be scrolled, long items in the mobile menu can wrap, and at exactly 768 px the mobile menu lists its
   sub-items. Edit the file in OverKill Hill; `scripts/sync-theme-css.py` and a weekly workflow bring changes here.
