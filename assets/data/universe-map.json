@@ -5,7 +5,7 @@
   "sources": [
     {
       "origin": "https://askjamie.bot",
-      "sha256": "2f9b700381b903dbebc01a864fb2c92074006868def7fb868c1b5766a8e97574",
+      "sha256": "fe05cf174545a98e80345cfe480cb6d0714e9d651e49daa4e024d6d39e9678c9",
       "records": 27
     }
   ],
@@ -54,7 +54,7 @@
       "id": "https://askjamie.bot/how-askjamie-works/",
       "url": "https://askjamie.bot/how-askjamie-works/",
       "title": "How AskJamie™ Works — From Context to Clarity",
-      "description": "How AskJamie™ turns messy context into useful, bounded output through an interpretive layer, focused lenses, and public proof-of-concept GPTs.",
+      "description": "How AskJamie™ turns messy context into useful, bounded output through an interpretive layer, focused lenses, and case studies of retired proof-of-concept GPTs.",
       "origin": "https://askjamie.bot",
       "status": "Published page",
       "indexed": true,
