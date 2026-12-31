@@ -903,11 +903,13 @@ body.askjamie-main a {
 }
 
 /* Mermaid 13 maps are taller once the page is wide enough to show them whole. */
-@media (min-width: 769px) {
+@media (min-width: 641px) {
   .askjamie-main .universe-map-group[data-map-node-count="5"] .mermaid-scroll-wrap {
     min-height: 22.5rem;
   }
+}
 
+@media (min-width: 769px) {
   .askjamie-main .universe-map-group[data-map-node-count="7"] .mermaid-scroll-wrap {
     min-height: 18.5rem;
   }
