@@ -50,6 +50,7 @@ SKIP_DIRS = {".local", ".scratch", ".git", "node_modules", "attached_assets", "d
 SITEMAP = ROOT / "sitemap.xml"
 MERMAID_VENDOR_ROOT = ROOT / "assets/vendor/mermaid"
 MERMAID_VENDOR_ENTRY = MERMAID_VENDOR_ROOT / "mermaid.esm.min.mjs"
+MERMAID_VENDOR_BUNDLE = MERMAID_VENDOR_ROOT / "mermaid-max.esm.min.mjs"
 MERMAID_VERSION_FILE = MERMAID_VENDOR_ROOT / "VERSION"
 SITE_ORIGIN = "https://askjamie.bot"
 GA4_ID = "G-MT9Y10YY0G"
@@ -525,21 +526,28 @@ def validate_mermaid_version_pin(pages: list[Path]) -> list[Finding]:
         ))
         return findings
 
-    bundle_text = MERMAID_VENDOR_ENTRY.read_text(encoding="utf-8", errors="replace")
+    if not MERMAID_VENDOR_BUNDLE.is_file():
+        findings.append(Finding(
+            "ERROR", MERMAID_VENDOR_BUNDLE.relative_to(ROOT).as_posix(),
+            "vendored Mermaid publisher bundle is missing",
+        ))
+        return findings
+
+    bundle_text = MERMAID_VENDOR_BUNDLE.read_text(encoding="utf-8", errors="replace")
     if pinned not in bundle_text:
         findings.append(Finding(
             "ERROR", rel_version_file,
             f"Mermaid VERSION pin ({pinned}) was not found inside "
-            f"{MERMAID_VENDOR_ENTRY.relative_to(ROOT).as_posix()}; the pin file "
+            f"{MERMAID_VENDOR_BUNDLE.relative_to(ROOT).as_posix()}; the pin file "
             "and the vendored runtime have drifted out of sync",
         ))
 
     initializer = ROOT / "assets/js/mermaid-init.js"
-    import_statement = f'import("/assets/vendor/mermaid/mermaid.esm.min.mjs?v={pinned}")'
+    import_statement = f'import("/assets/vendor/mermaid/mermaid.esm.min.mjs")'
     if not initializer.is_file() or import_statement not in initializer.read_text(encoding="utf-8"):
         findings.append(Finding(
             "ERROR", initializer.relative_to(ROOT).as_posix(),
-            f"Mermaid import must use the vendored version {pinned} as its cache key",
+            "Mermaid must be imported from the vendored site entry module",
         ))
 
     return findings

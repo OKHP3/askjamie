@@ -89,10 +89,11 @@ Out of scope unless explicitly requested:
 ### Confirmed architecture
 
 - Frontend: vanilla HTML5, CSS3 custom properties, and browser JavaScript.
-- Diagramming: Mermaid.js 12.4.1 is vendored locally under
+- Diagramming: Mermaid.js 13.0.0 is vendored locally under
   `assets/vendor/mermaid/` and imported by `universe/index.html`.
-  Initialization preserves dagre, default/classic appearance and 200px
-  flowchart label wrapping. Mermaid 12 requires ES2024 and Safari 17.4+;
+  The vendor directory, `app.js` and `mermaid-init.js` are byte-identical to
+  OverKill Hill's. Edit them there. Map colors and corners for Mermaid 13 live
+  in `assets/css/critical-hero.css`. Mermaid 13 needs a current browser;
   native page-map links remain the fallback. Chromium checks do not establish
   Firefox/WebKit or human screen-reader acceptance.
 - Typography: AskJamie pages load Baloo 2, Open Sans, and Kalam from the

@@ -59,8 +59,9 @@ The artifact is available from that workflow run's artifacts while retained.
 ## Browser target review: 2026-10-18
 
 The site is a public-facing portfolio, but the project does not publish a
-general supported-browser matrix. The Safari 17.4+ statement in the README is
-Mermaid 12's upstream runtime baseline, not a site-wide support commitment.
+general supported-browser matrix. At the time of this review, the README's Safari 17.4+
+statement was Mermaid 12's upstream runtime baseline, not a site-wide support
+commitment.
 Safari/VoiceOver and Firefox/NVDA appear in the accessibility roadmap and audit
 as owner-operated sessions; the recorded sessions were not run, so they provide
 no browser-compatibility result.
