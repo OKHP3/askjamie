@@ -35,6 +35,12 @@ agree with the current facts here. `.github/copilot-instructions.md` contains
 general Copilot response guidance. A more specific instruction file would
 apply only within its directory.
 
+When this guide is silent on language, file naming, stray files, `.gitignore`,
+or general guardrails, follow Sections 0, 1, 2.1, 3, 4, and 7 of
+[OverKill Hill's `AGENTS.md`](https://github.com/OKHP3/OverKill-Hill/blob/main/AGENTS.md).
+This guide wins where the two differ. When you add a deliberate difference, call
+it an override and give the reason.
+
 ## 2. Project understanding
 
 ### Confirmed purpose
@@ -532,8 +538,8 @@ quality commands, public path list, brand contract, or known risks change.
 Record dated audit results as dated evidence. Keep historical reports in
 `assets/docs/` and avoid copying stale counts into current guidance.
 
-Structural changes to shared governance sections may need to be synchronized
-with the related OverKill Hill P3 and Glee-fully repositories. Confirm scope
+Change a shared governance rule in the OverKill Hill P3 `AGENTS.md` first. Its
+propagation rule says which other repositories to check. Confirm scope
 before making cross-repository changes.
 
 At the end of work, summarize what changed, why it changed, which checks ran,
