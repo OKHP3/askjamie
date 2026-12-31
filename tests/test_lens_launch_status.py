@@ -54,6 +54,20 @@ def test_public_pages_and_templates_do_not_link_to_retired_gpts():
     assert offenders == []
 
 
+def test_pages_and_templates_do_not_present_a_retired_gpt_as_current():
+    phrases = re.compile(
+        r"This page and GPT|This page \(and the GPT\)|GPTs work strictly|Crafting custom GPTs",
+        re.IGNORECASE,
+    )
+    templates = list((ROOT / "assets/templates").glob("*.html"))
+    offenders = [
+        str(path.relative_to(ROOT))
+        for path in public_html_files() + templates
+        if phrases.search(" ".join(path.read_text(encoding="utf-8").split()))
+    ]
+    assert offenders == []
+
+
 def test_lens_pages_and_contact_state_the_retirement():
     contact = (ROOT / "contact/index.html").read_text(encoding="utf-8")
 
@@ -85,6 +99,11 @@ RETIRED_GPT_PAGES = {
     "scheels": "BRG11",
     "mathews-archery": "BRG12",
 }
+
+
+def test_brandguard_hub_names_its_own_retired_gpt():
+    hub = (ROOT / "lens-system/okhp3-brandguard/index.html").read_text(encoding="utf-8")
+    assert 'href="/whats-next/">GPT\u2011AJ04 is retired</a>' in hub
 
 
 def test_each_brandguard_case_study_names_its_own_retired_gpt():

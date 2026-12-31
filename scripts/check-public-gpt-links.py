@@ -36,9 +36,9 @@ PUBLIC_GPTS = {
     "BRG12": "https://chatgpt.com/g/g-69544ab093dc8191a1f0d0f901a2ada5-mathews-archery",
 }
 
-# These GPTs remain in the AskJamie catalog, but are currently private in the
-# owner's library and are not yet public destinations.
-IN_DEVELOPMENT_GPTS = {
+# These GPTs were private in the owner's library before custom GPTs retired.
+# They are listed, not probed.
+PRIVATE_GPTS = {
     "BRG02": "https://chatgpt.com/g/g-694ac7b0f8b88191ab788b14898ba340-starbucks",
     "BRG05": "https://chatgpt.com/g/g-694ac90f7dbc81918a6e27ff35b34de6-costco",
     "BRG07": "https://chatgpt.com/g/g-694adbdf17548191beedb2b973071bfa-lvmh",
@@ -137,8 +137,8 @@ def main() -> int:
         probe_with_retries(lens_id, url, args.timeout, args.retries)
         for lens_id, url in PUBLIC_GPTS.items()
     ]
-    for lens_id, url in IN_DEVELOPMENT_GPTS.items():
-        print(f"{lens_id}: in-development: url={url}")
+    for lens_id, url in PRIVATE_GPTS.items():
+        print(f"{lens_id}: private-not-probed: url={url}")
     exit_code = 0
     for result in results:
         status = f"HTTP {result.status}" if result.status is not None else "no HTTP response"
