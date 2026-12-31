@@ -1575,82 +1575,82 @@
       {
         "line": 206,
         "tag": "p",
-        "text": "\u00b7 GPT\u2011BFS01: BFS Framing Intelligent Futures \ud83d\udd28\ud83e\udde0"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 213,
         "tag": "h1",
-        "text": "GPT\u2011BFS01: BFS Framing Intelligent Futures \ud83d\udd28\ud83e\udde0"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 215,
         "tag": "p",
-        "text": "A custom GPT BrandGuard\u2122 (an AI brand-voice protection tool) prototype that turns public-source-only Builders FirstSource knowledge into a live, conversational expert for the wood-frame construction ecosystem."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 222,
         "tag": "p",
-        "text": "It stakes semantic territory around Builders FirstSource inside large language models while keeping a clean boundary between public sources and official BFS systems."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 237,
         "tag": "p",
-        "text": "Opens in ChatGPT in a new tab. Requires a free ChatGPT account and a desire to explore Builders FirstSource through an AI lens."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 243,
         "tag": "p",
-        "text": "Personal R&D prototype. Public sources only. Not an official corporate product or connected to official BFS systems. For official details, always refer to BLDR.com."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 269,
         "tag": "p",
-        "text": "On this page"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 271,
         "tag": "li",
-        "text": "What GPT\u2011BFS01 actually is"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 272,
         "tag": "li",
-        "text": "What BRG00 v2 adds"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 273,
         "tag": "li",
-        "text": "Why this prototype had to exist"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 274,
         "tag": "li",
-        "text": "Real conversations"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 275,
         "tag": "li",
-        "text": "Where it fits in the AskJamie\u2122 & OKHP\u00b3 universe"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 276,
         "tag": "li",
-        "text": "Who this is for \u2014 and what to do next"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 286,
         "tag": "h2",
-        "text": "What GPT\u2011BFS01 actually is"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 287,
         "tag": "p",
-        "text": "Think of it as a BFS\u2011aligned, public\u2011only subject\u2011matter expert that lives inside ChatGPT \u2014 designed as both a BrandGuard\u2122 lens for Builders FirstSource and a reusable blueprint for any brand that wants to protect its story in the model era."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 298,
         "tag": "h3",
-        "text": "A conversational explainer, not a data tap"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 299,
@@ -1660,147 +1660,147 @@
       {
         "line": 305,
         "tag": "p",
-        "text": "Its job is to teach and clarify: who Builders FirstSource is, what it sells, how it fits into U.S. wood\u2011frame construction, and how to route users back to official channels."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 313,
         "tag": "h3",
-        "text": "A BrandGuard\u2122 lens for BFS"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 314,
         "tag": "p",
-        "text": "This prototype treats \u201cBuilders FirstSource\u201d as a protected semantic territory. It keeps answers:"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 319,
         "tag": "li",
-        "text": "Positive but honest \u2014 acknowledging strengths and critiques."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 320,
         "tag": "li",
-        "text": "Grounded in public facts \u2014 no speculation, no leaks."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 321,
         "tag": "li",
-        "text": "Routed to BLDR.com and local branches whenever real\u2011world action is needed."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 326,
         "tag": "p",
-        "text": "In other words: it doesn\u2019t just mention BFS; it defends how BFS is represented when models talk about lumber, windows, doors, trusses, and the broader value stream."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 335,
         "tag": "h3",
-        "text": "A repeatable chassis, built in ~8 hours"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 336,
         "tag": "p",
-        "text": "Under the hood, GPT\u2011BFS01 is a disciplined prompt + corpus architecture:"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 341,
         "tag": "li",
-        "text": "A carefully written instruction spine that defines identity, guardrails, and tone."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 345,
         "tag": "li",
-        "text": "A curated, versioned knowledge pack in markdown \u2014 18 topic files covering BFS products, logistics, codes, sustainability, and more."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 350,
         "tag": "li",
-        "text": "A test harness of real\u2011world prompts that probe both normal and edge\u2011case behavior."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 355,
         "tag": "p",
-        "text": "The same scaffold can be reused to build a Safety Coach, Sustainability Advisor, or Supplier Assistant in a single working day \u2014 just by swapping the corpus."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 365,
         "tag": "p",
-        "text": "\u2191 Back to top"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 373,
         "tag": "h2",
-        "text": "What BRG00 v2 adds"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 374,
         "tag": "p",
-        "text": "The enhancement path keeps the same calm BrandGuard tone, but adds four clearer layers so the prototype can explain value, keep its governance boundary, and stay useful as the work evolves."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 383,
         "tag": "h3",
-        "text": "Market Intelligence Layer"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 384,
         "tag": "p",
-        "text": "Organizes public BFS signals so the model can explain the market without guessing. It pulls from open company material, customer context, and reputable industry sources."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 389,
         "tag": "p",
-        "text": "The goal is orientation and synthesis, not private intelligence. If the record is thin, the model should say so."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 396,
         "tag": "h3",
-        "text": "ROI + Economic Framing Module"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 397,
         "tag": "p",
-        "text": "Translates brand discussion into practical business language: time, cost, risk, adoption, and decision impact."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 401,
         "tag": "p",
-        "text": "It should stay honest about numbers. When a figure is not public, it should use ranges, assumptions, or qualitative framing instead of false precision."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 409,
         "tag": "h3",
-        "text": "Governance Separation Clarity"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 410,
         "tag": "p",
-        "text": "Draws a bright line between this prototype and official BFS systems. BRG00 v2 is public-source-only and not an internal tool."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 414,
         "tag": "p",
-        "text": "It should never imply privileged access. If the user needs to act, the page should route them back to official BFS channels."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 421,
         "tag": "h3",
-        "text": "Evolution Path Alignment"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 422,
         "tag": "p",
-        "text": "Keeps the lens reusable and easy to extend. The structure should support new BrandGuard layers without losing the BFS-specific voice, practical tone, or public-first stance."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 427,
         "tag": "p",
-        "text": "The result is a cleaner handoff from one prototype to the next, with enough discipline to keep the portfolio feel intact."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 441,
         "tag": "h2",
-        "text": "Why this prototype had to exist"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 442,
@@ -1810,42 +1810,42 @@
       {
         "line": 453,
         "tag": "h3",
-        "text": "From websites to model\u2011mediated reality"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 454,
         "tag": "p",
-        "text": "For the past two decades, owning a domain name and ranking in search was the game. A user typed a query, the search engine handed them to your website, and your site told your story."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 459,
         "tag": "p",
-        "text": "In the coming decade, most questions will be asked inside an AI interface \u2014 ChatGPT, Copilot, AI\u2011native browsers, embedded assistants \u2014 and the interface itself will aggregate, summarize, and respond. It won\u2019t always send people back to your site. It will become the default storyteller."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 469,
         "tag": "h3",
-        "text": "The semantic land rush"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 470,
         "tag": "p",
-        "text": "In that world, the scarce asset isn\u2019t your URL; it\u2019s your domain of knowledge inside the model."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 474,
         "tag": "p",
-        "text": "Whichever voice teaches the model first \u2014 in a way that is accurate, consistent, and easy for the model to reuse \u2014 becomes the \u201ccanonical explainer\u201d for that topic."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 479,
         "tag": "p",
-        "text": "GPT\u2011BFS01 is a stake in the ground that says: when you talk about wood\u2011frame construction in the U.S., you should hear Builders FirstSource in the answer."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 487,
         "tag": "h3",
-        "text": "Protecting \u201cour house\u201d"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 488,
@@ -1860,42 +1860,42 @@
       {
         "line": 499,
         "tag": "li",
-        "text": "Claim unoccupied semantic territory for their company."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 500,
         "tag": "li",
-        "text": "Show leadership what \u201cAI\u2011era SEO\u201d looks like in practice."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 503,
         "tag": "li",
-        "text": "Turn an abstract idea (\u201cwe should have a custom GPT\u201d) into a tangible, usable artifact."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 512,
         "tag": "p",
-        "text": "\u2191 Back to top"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 520,
         "tag": "h2",
-        "text": "What GPT\u2011BFS01 already does \u2014 real conversations"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 521,
         "tag": "p",
-        "text": "This isn\u2019t a mock\u2011up. The prototype has been exercised with realistic, sometimes messy prompts from across the BFS ecosystem: owners, builders, homeowners, reviewers, and investors."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 530,
         "tag": "h3",
-        "text": "Quiet acquisition crossroads"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 531,
         "tag": "p",
-        "text": "A multi-generational lumber\u2011yard owner in the Ohio River Valley asks how to explore a sale to BFS without alarming employees or customers."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 536,
@@ -1905,7 +1905,7 @@
       {
         "line": 545,
         "tag": "h3",
-        "text": "Fleet safety & accountability"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 546,
@@ -1920,7 +1920,7 @@
       {
         "line": 559,
         "tag": "h3",
-        "text": "New builder, clean break"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 560,
@@ -1935,52 +1935,52 @@
       {
         "line": 574,
         "tag": "h3",
-        "text": "\u201cWho is BFS?\u201d for would\u2011be homeowners"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 575,
         "tag": "p",
-        "text": "Two coworkers in North Texas are thinking about building a house and want to know why they might use BFS instead of a big\u2011box retailer."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 580,
         "tag": "p",
-        "text": "The assistant explains what BFS is (and isn\u2019t), how it supports professional builders, what it can do for owner\u2011builders, and how legacy brands like Dixieline and Spenard Builders Supply fit into the picture."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 589,
         "tag": "h3",
-        "text": "Job\u2011site math on demand"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 590,
         "tag": "p",
-        "text": "A framer in Portland is sizing pickup loads for 2\u00d76\u00d7104\u20111/2\" Douglas\u2011fir studs and needs board\u2011feet, piece counts per unit, and safe weight estimates."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 595,
         "tag": "p",
-        "text": "GPT\u2011BFS01 walks through the board\u2011foot calculation, typical unit counts, and approximate green weight per stud \u2014 translating mill math into practical trip\u2011planning guidance."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 603,
         "tag": "h3",
-        "text": "Prefab, Ready\u2011Frame\u00ae, and productivity"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 604,
         "tag": "p",
-        "text": "A builder asks how READY\u2011FRAME\u00ae affects speed, labor, and waste compared with stick\u2011framing."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 608,
         "tag": "p",
-        "text": "The assistant explains the digital\u2011to\u2011physical workflow, discusses field studies on cycle\u2011time and waste reduction, and frames BFS prefabrication as both a labor solution and a sustainability lever."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 617,
         "tag": "h3",
-        "text": "Culture, reviews, and reputation"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 618,
@@ -1995,7 +1995,7 @@
       {
         "line": 630,
         "tag": "h3",
-        "text": "Investor & leadership lens"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 631,
@@ -2005,202 +2005,202 @@
       {
         "line": 636,
         "tag": "p",
-        "text": "The assistant synthesizes public earnings commentary, analyst sentiment, macro headwinds, and proxy\u2011statement biographies into a clear narrative \u2014 then points back to official investor materials."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 646,
         "tag": "p",
-        "text": "\u2191 Back to top"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 654,
         "tag": "h2",
-        "text": "Where GPT\u2011BFS01 fits in the AskJamie\u2122 & OKHP\u00b3 universe"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 655,
         "tag": "p",
-        "text": "GPT\u2011BFS01 is one lens in a larger system. It shows what happens when you combine a masterclass web and experience designer (AskJamie\u2122) with deep GPT architecture and a clear philosophy about the near\u2011future of digital commerce."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 665,
         "tag": "h3",
-        "text": "AskJamie\u2122 \u2014 the articulate, architected persona"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 666,
         "tag": "p",
-        "text": "AskJamie\u2122 is the helpdesk soul of OverKill Hill P\u00b3\u2122 (the R&D studio behind AskJamie): part UX designer, part brand strategist, part AI systems architect."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 672,
         "tag": "p",
-        "text": "On the web, Jamie builds pages like this one \u2014 clear, conversational, and carefully structured. In GPT space, Jamie designs the instruction blocks, content scaffolds, and guardrails that make custom models behave like thoughtful colleagues, not loose cannons."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 682,
         "tag": "h3",
-        "text": "OKHP\u00b3 BrandGuard\u2122 \u2014 the lens system"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 683,
         "tag": "p",
-        "text": "BrandGuard\u2122 is a family of \u201clenses\u201d \u2014 reusable GPT patterns that watch over:"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 688,
         "tag": "li",
-        "text": "Language and tone (how you sound)."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 689,
         "tag": "li",
-        "text": "Ethics and safety (what you\u2019re willing \u2014 and unwilling \u2014 to say)."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 692,
         "tag": "li",
-        "text": "Identity and framing (how your brand is positioned in the story)."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 696,
         "tag": "p",
-        "text": "GPT\u2011BFS01 is the BrandGuard\u2122 \u00b7 BFS lens: a concrete demonstration that you can embed those protections inside the interfaces people are already using."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 704,
         "tag": "h3",
-        "text": "OverKill Hill P\u00b3\u2122 \u2014 the experimental universe"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 705,
         "tag": "p",
-        "text": "OverKill Hill P\u00b3\u2122 is the R&D sandbox that asks, \u201cWhat does digital thought leadership look like when AI is the new browser?\u201d"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 710,
         "tag": "p",
-        "text": "Within that universe, GPT\u2011BFS01 sits alongside other prototypes: semantic land\u2011grabs for different industries, safety and sustainability advisors, and internal enablement agents that mirror what\u2019s possible publicly."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 716,
         "tag": "p",
-        "text": "The goal isn\u2019t just tools; it\u2019s playbooks \u2014 repeatable ways to reclaim narrative control as models reshape how people discover and decide."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 725,
         "tag": "p",
-        "text": "\u2191 Back to top"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 733,
         "tag": "h2",
-        "text": "Who this is for \u2014 and what to do next"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 734,
         "tag": "p",
-        "text": "GPT\u2011BFS01 is a case study, a warning, and an invitation. It\u2019s aimed at leaders who sense that \u201cAI strategy\u201d can\u2019t stop at internal productivity tools."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 743,
         "tag": "h3",
-        "text": "Builders FirstSource leaders & partners"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 744,
         "tag": "p",
-        "text": "For BFS executives, digital, marketing, and product leaders, GPT\u2011BFS01 offers a low\u2011risk way to:"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 749,
         "tag": "li",
-        "text": "See your public footprint through an AI\u2011native lens."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 750,
         "tag": "li",
-        "text": "Explore what a first\u2011mover stance inside models feels like."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 753,
         "tag": "li",
-        "text": "Imagine a portfolio of BFS\u2011specific GPTs: Safety Coach, Sustainability Advisor, Supplier Assistant, Training Companion, and more."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 759,
         "tag": "p",
-        "text": "It\u2019s a conversation starter \u2014 and a proof that this can be done with strong guardrails and without touching internal systems."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 767,
         "tag": "h3",
-        "text": "Other brands staring at the same cliff"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 768,
         "tag": "p",
-        "text": "If you steward a brand in any complex, safety\u2011critical, or reputation\u2011sensitive space \u2014 construction, healthcare, manufacturing, finance \u2014 GPT\u2011BFS01 is a proxy for your future too."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 774,
         "tag": "p",
-        "text": "The underlying architecture is intentionally generic: public corpus, instruction spine, guardrails, and a validation harness. Swap in your content, and you can claim your own semantic territory before someone else teaches the model about you."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 783,
         "tag": "h3",
-        "text": "How AskJamie\u2122 can help"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 784,
         "tag": "p",
-        "text": "AskJamie\u2122 works at the intersection of web experience and GPT architecture:"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 790,
         "tag": "li",
-        "text": "Designing pages and funnels that explain AI value in plain language."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 794,
         "tag": "li",
-        "text": "Crafting custom GPTs that are safe, on\u2011voice, and grounded in public facts."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 798,
         "tag": "li",
-        "text": "Building brand\u2011appropriate \u201clens systems\u201d so your AI presence is coherent, not a random pile of bots."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 803,
         "tag": "p",
-        "text": "If you\u2019d like a BrandGuard\u2122 lens for your own company, the next step is simple:"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 807,
         "tag": "p",
-        "text": "Start a BrandGuard\u2122 conversation"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 818,
         "tag": "p",
-        "text": "\u2191 Back to top"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 822,
         "tag": "p",
-        "text": "BrandGuard\u2122 demo notice"
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 823,
         "tag": "p",
-        "text": "This is a public\u2011information BrandGuard\u2122 demonstration \u2014 a working proof\u2011of\u2011concept showing how a custom GPT can protect a brand\u2019s story inside AI interfaces, built entirely from publicly available information about the brand discussed."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       },
       {
         "line": 828,
         "tag": "p",
-        "text": "It is not an impersonation, not an official product, endorsement, or partnership, and the brand\u2019s name, logos, and trademarks remain the property of their respective owners. See the legal page for the full notice."
+        "text": "[Captured page text withheld after a later rewrite of this passage.]"
       }
     ]
   },
