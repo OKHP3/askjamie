@@ -194,6 +194,7 @@ jobs:
     concurrency:
       group: pages
       cancel-in-progress: false
+      queue: max
     permissions:
       contents: read
       pages: write
@@ -249,13 +250,33 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
+      - name: Confirm the validated commit is still main
+        id: current_main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if ! current_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" ||
+            [[ ! "$current_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo '::error::Could not verify the current main revision.'
+            exit 1
+          fi
+          if [[ "$current_sha" == "$GITHUB_SHA" ]]; then
+            echo 'is_current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'is_current=false' >> "$GITHUB_OUTPUT"
+            printf 'Skipped publishing %s because main is now %s.\n' "$GITHUB_SHA" "$current_sha" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Deploy to GitHub Pages
+        if: steps.current_main.outputs.is_current == 'true'
         id: deployment
         uses: actions/deploy-pages@v5.0.1
         with:
           artifact_name: ${{ needs.validate.outputs.pages_artifact_name }}
 
       - name: Verify served sample against deployed artifact
+        if: steps.deployment.outcome == 'success'
         env:
           PAGES_ARTIFACT_NAME: ${{ needs.validate.outputs.pages_artifact_name }}
         run: |
@@ -273,7 +294,7 @@ jobs:
           fi
 
       - name: Retain served sample evidence
-        if: always()
+        if: always() && steps.deployment.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
           name: deployed-pages-evidence-${{ github.sha }}
