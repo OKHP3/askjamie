@@ -5,7 +5,7 @@
   "sources": [
     {
       "origin": "https://askjamie.bot",
-      "sha256": "4e481e241b0823d4f77f04ec4baba2d2b1668a4e53937d33ce5a54986ce9aa79",
+      "sha256": "bfba260fb2f9d24a8f55aabb231fa797e60d440753e2e6aaba648bd4d95594b5",
       "records": 27
     }
   ],
@@ -274,7 +274,7 @@
       "id": "https://askjamie.bot/whats-next/",
       "url": "https://askjamie.bot/whats-next/",
       "title": "A new chapter for AskJamie | A Workbench for Useful Capabilities",
-      "description": "Custom GPTs are retiring. Jamie is preserving the learning and reworking AskJamie concepts into modular agent skills and tested plugin packages.",
+      "description": "Custom GPTs have retired. Jamie is preserving the learning and reworking AskJamie concepts into modular agent skills and tested plugin packages.",
       "origin": "https://askjamie.bot",
       "status": "Published page",
       "indexed": true,
