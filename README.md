@@ -106,7 +106,7 @@ for canonical tooling, removed duplicates, validation, and activation steps.
 ## What It Builds
 
 - **Lens System** — a modular portfolio of AI case studies and GPT prototypes, each solving a real-world problem
-- **BrandGuard™ Series** — custom GPT proofs-of-concept demonstrating how brands can own their AI voice before drift defines it (LEGO, Starbucks, Builders FirstSource, Brooks Running, Ping, and more)
+- **BrandGuard™ Series**: retired custom GPT proofs-of-concept that demonstrated how brands can own their AI voice before drift defines it (LEGO, Starbucks, Builders FirstSource, Brooks Running, Ping, and more)
 - **Enterprise Sleuth™**: a retired GPT demo, with the method for building in-house AI investigator tools
 - **Résumé Representative** — an AI-assisted professional portfolio tool
 

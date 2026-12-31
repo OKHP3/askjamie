@@ -70,6 +70,35 @@ def test_lens_pages_and_contact_state_the_retirement():
         assert "early access" not in section
 
 
+RETIRED_GPT_PAGES = {
+    "bfs-framing-intelligent-futures": "BFS01",
+    "lego": "BRG01",
+    "starbucks": "BRG02",
+    "brooks-running": "BRG03",
+    "ping": "BRG04",
+    "costco": "BRG05",
+    "hershey": "BRG06",
+    "lvmh": "BRG07",
+    "dollar-general": "BRG08",
+    "coca-cola": "BRG09",
+    "discount-tire": "BRG10",
+    "scheels": "BRG11",
+    "mathews-archery": "BRG12",
+}
+
+
+def test_each_brandguard_case_study_names_its_own_retired_gpt():
+    hub = ROOT / "lens-system/okhp3-brandguard"
+    pages = {path.parent.name for path in hub.glob("*/index.html")}
+    assert pages == set(RETIRED_GPT_PAGES)
+    for slug, gpt_id in RETIRED_GPT_PAGES.items():
+        html = (hub / slug / "index.html").read_text(encoding="utf-8")
+        retired = re.findall(
+            r'<a[^>]+href="/whats-next/"[^>]*>\s*GPT[-\u2011](\w+) is retired\s*</a>', html
+        )
+        assert retired == [gpt_id], f"{slug}: {retired}"
+
+
 def test_lens_hub_labels_all_four_lenses():
     hub = (ROOT / "lens-system/index.html").read_text(encoding="utf-8")
 

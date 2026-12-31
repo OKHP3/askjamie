@@ -1,9 +1,8 @@
 name: Public GPT Availability
 
+# Manual only. The represented GPTs are retired, and HTTP 200 does not prove access.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '37 10 * * *'
 
 permissions:
   contents: read
@@ -46,9 +45,9 @@ jobs:
             echo
             echo "## Interpretation"
             echo
-            echo '- `reachable`: destination returned HTTP 2xx or 3xx.'
-            echo '- `broken_or_unpublished`: investigate the affected lens and URL immediately.'
-            echo '- `authentication_or_private`: investigate publication/privacy settings for the affected lens.'
+            echo '- `reachable`: destination returned HTTP 2xx or 3xx. This does not prove that the retired GPT opens.'
+            echo '- `broken_or_unpublished`: expected for a retired GPT; no public page links to it.'
+            echo '- `authentication_or_private`: expected for a migrated private plugin.'
             echo '- `transient_network` or `transient_service`: retry separately; do not label the GPT broken.'
           } | tee artifacts/public-gpt-links/summary.md >> "$GITHUB_STEP_SUMMARY"
 

@@ -93,14 +93,14 @@ and which template covers it.
 - **Use for:** an individual lens page inside `/lens-system/`.
 - **Required tokens:** lens-specific —
   `[[LENS-NUMBER]]`, `[[LENS-NAME]]`, `[[LENS-TAGLINE]]`,
-  `[[GPT-URL]]`, plus the standard interior-single tokens.
+  plus the standard interior-single tokens.
 
 ### `template--case-study.html`
 - **Page type:** `case-study`
 - **Source page:** `lens-system/okhp3-brandguard/lego/index.html`
 - **Use for:** any new BrandGuard™ case-study page. Includes the
   reusable demo-notice block above `</main>`.
-- **Required tokens:** `[[CASE-STUDY-BRAND]]`, `[[GPT-URL]]`, plus the
+- **Required tokens:** `[[CASE-STUDY-BRAND]]`, plus the
   standard interior tokens. Demo-notice copy is shared and should be
   left intact.
 
@@ -167,7 +167,6 @@ All tokens used by the generator. Each template file contains a subset.
 | `[[LENS-NAME]]`                | Lens display name                                                      | `lens-detail`                |
 | `[[LENS-TAGLINE]]`             | Lens one-line tagline                                                  | `lens-detail`                |
 | `[[CASE-STUDY-BRAND]]`         | Brand name for the BrandGuard™ case                                    | `case-study`                 |
-| `[[GPT-URL]]`                  | URL of the live custom GPT                                             | `case-study`, `lens-detail`  |
 | `[[TODAYS-SPECIAL-URL]]`       | href for the "Today's Special" banner link                             | Optional, all                |
 | `[[TODAYS-SPECIAL-TEXT]]`      | Banner body text                                                       | Optional, all                |
 
