@@ -344,6 +344,57 @@ class PagesArtifactSafetyTests(unittest.TestCase):
         for name, contents in data.items():
             self.assertEqual((self.root / "dist-pages" / name).read_bytes(), contents)
 
+    def test_hero_check_runs_only_when_the_triggering_run_published(self):
+        workflows = SCRIPT.parent.parent / ".github/workflows"
+        workflow = (workflows / "post-deployment-hero-styles.yml").read_text()
+        verify = workflow.split("\n  verify:\n", 1)[1]
+        self.assertIn("needs: publication", verify)
+        self.assertIn("if: needs.publication.outputs.published == 'true'", verify)
+        # The lookup is by name, so these names must stay in Site Validation.
+        deploy = (workflows / "validate.yml").read_text().split("\n  deploy:\n", 1)[1]
+        self.assertIn("name: Deploy validated site to GitHub Pages\n", deploy)
+        self.assertIn("- name: Deploy to GitHub Pages\n", deploy)
+        self.assertIn('.name == "Deploy validated site to GitHub Pages"', workflow)
+        self.assertIn('.name == "Deploy to GitHub Pages"', workflow)
+
+        script = workflow_run_script(workflow, "Read the outcome of the publishing step")
+        gh = self.base / "gh"
+        gh.write_text(
+            "#!/bin/bash\n"
+            "[[ \"$2\" == \"repos/OKHP3/askjamie/actions/runs/42/attempts/2/jobs?per_page=100\" ]] || exit 2\n"
+            "printf '%s' \"$MOCK_OUTCOME\"\n"
+            "exit \"$MOCK_API_STATUS\"\n",
+            encoding="utf-8",
+        )
+        gh.chmod(0o700)
+        output, summary = self.base / "output", self.base / "summary"
+        env = {
+            **os.environ, "PATH": str(self.base) + os.pathsep + os.environ["PATH"],
+            "GITHUB_REPOSITORY": "OKHP3/askjamie", "VALIDATION_RUN_ID": "42", "VALIDATION_RUN_ATTEMPT": "2",
+            "GITHUB_OUTPUT": str(output), "GITHUB_STEP_SUMMARY": str(summary),
+        }
+        for run_id, outcome, status, expected in (
+            ("42", "success", "0", "published=true"),
+            ("42", "skipped", "0", "published=false"),
+            ("42", "failure", "0", None),
+            ("42", "", "0", None),
+            ("42", "", "1", None),
+            ("", "", "1", "published=true"),
+        ):
+            with self.subTest(run_id=run_id, outcome=outcome, status=status):
+                output.unlink(missing_ok=True)
+                summary.unlink(missing_ok=True)
+                result = run_workflow_script(script, self.root, env | {
+                    "VALIDATION_RUN_ID": run_id, "MOCK_OUTCOME": outcome, "MOCK_API_STATUS": status,
+                })
+                if expected is None:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertFalse(output.exists())
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(output.read_text().strip(), expected)
+                self.assertEqual(summary.exists(), outcome == "skipped")
+
     def test_post_deployment_hero_check_downloads_release_css_for_the_deployment_revision(self):
         workflow = (SCRIPT.parent.parent /
                     ".github/workflows/post-deployment-hero-styles.yml").read_text()

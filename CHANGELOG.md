@@ -26,6 +26,8 @@ All notable changes to the **AskJamie™** public repository are recorded here.
   sub-items. Edit the file in OverKill Hill; `scripts/sync-theme-css.py` and a weekly workflow bring changes here.
 - BrandGuard pages carry `data-brandguard-fonts="google"` on the `<html>` tag. It keeps the line reservations that go
   with Google Fonts, and keeps the shared file's local font policy off these pages.
+- The live hero-style check no longer runs after a Site Validation run that skipped
+  publishing because `main` had moved on. It would have compared the wrong release.
 
 ## [1.2] — 2026-05-27 — Documentation refresh & portfolio-fit audit (Task #16)
 
