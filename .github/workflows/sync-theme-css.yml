@@ -27,6 +27,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tells the bot's commits from a person's
 
       - uses: actions/setup-python@v7
         with:
@@ -51,13 +53,26 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$BRANCH"
           git add -A
-          git commit -m "Sync theme.css from OverKill Hill ${revision:0:7}"
-          git push --force origin "$BRANCH"
+          push=yes
+          if git fetch --quiet origin "$BRANCH"; then
+            if git diff --cached --quiet FETCH_HEAD -- . ':!scripts/theme-css-source.json'; then
+              echo "The branch already holds this copy."
+              push=no
+            elif git log --format=%ae FETCH_HEAD --not origin/main | grep -qv 'github-actions\[bot\]'; then
+              echo "::error::$BRANCH holds commits from a person. Merge or close its pull request, then delete the branch."
+              exit 1
+            fi
+          fi
+          if [ "$push" = yes ]; then
+            git commit -m "Sync theme.css from OverKill Hill ${revision:0:7}"
+            git push --force origin "$BRANCH"
+          fi
           if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
             gh pr create --draft --base main --head "$BRANCH" --title "Sync theme.css from OverKill Hill" \
               --body "Copies \`assets/css/theme.css\` from OKHP3/OverKill-Hill. The exact commit is in \`scripts/theme-css-source.json\`. Check the site in light and dark mode, on a phone and a desktop, then merge. Make stylesheet edits in OverKill Hill, not here."
           fi
           # GitHub starts no checks for a pull request made with the built-in token.
+          [ "$push" = yes ] || exit 0
           for workflow in validate.yml; do
             gh workflow run "$workflow" --ref "$BRANCH"
           done

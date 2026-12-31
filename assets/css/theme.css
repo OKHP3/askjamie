@@ -9858,3 +9858,6 @@ html[data-theme="light"] .askjamie-main .site-footer h4 { color: var(--color-fg)
     }
   }
 }
+
+/* The sites' sync scripts look for the next line to know that the file is complete. Keep it last. */
+/* @shared-theme:end */

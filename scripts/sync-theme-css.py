@@ -10,8 +10,9 @@ Usage:
     python3 scripts/sync-theme-css.py --revision <sha>   # one exact commit
     python3 scripts/sync-theme-css.py --check            # is the local copy untouched?
 
-Nothing is written when a check fails. Exit codes: 0 done or already current,
-1 when a check failed.
+Nothing is written when a check fails. When a follow-up step fails, the files are
+new but the record is not, so the next run repeats the steps. Exit codes: 0 done or
+already current, 1 when a check or a step failed.
 """
 
 from __future__ import annotations
@@ -31,6 +32,8 @@ THEME = "assets/css/theme.css"
 FONT_LOADER = "assets/js/brandguard-fonts.js"
 RECORD = "scripts/theme-css-source.json"
 FONT_RE = re.compile(r"/(assets/fonts/([a-z0-9-]+)\.woff2)")
+# The last line of the file. Without it, the source was cut short.
+END = "/* @shared-theme:end */"
 # Text that a complete shared stylesheet always holds.
 REQUIRED = (
     "@forge-tokens:start",
@@ -77,6 +80,8 @@ def check_theme(css: str) -> None:
     missing = [text for text in REQUIRED if text not in css]
     if missing:
         raise SyncError("the source theme.css is not the complete shared stylesheet. Missing: " + ", ".join(missing))
+    if not css.rstrip().endswith(END):
+        raise SyncError(f"the source theme.css was cut short. Its last line must be {END}")
     bare = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     if bare.count("{") != bare.count("}"):
         raise SyncError("the source theme.css has unbalanced braces")
@@ -113,26 +118,33 @@ def collect(repo: Path, sha: str, root: Path) -> dict[str, bytes]:
     return files
 
 
+def recorded(root: Path) -> str | None:
+    record = root / RECORD
+    return json.loads(record.read_text(encoding="utf-8"))["sha256"] if record.exists() else None
+
+
 def sync(root: Path, source: str, revision: str | None, force: bool = False) -> list[str]:
-    if not force:
-        check_local(root)
+    """Return the paths that were written. The record comes last, when everything else is done."""
     with tempfile.TemporaryDirectory() as folder:
         repo = Path(folder)
         sha = fetch(source, revision, repo)
         files = collect(repo, sha, root)
+    theme = digest(files[THEME])
+    if not force and digest((root / THEME).read_bytes()) != theme:
+        check_local(root)
     changed = [path for path, data in files.items()
                if not (root / path).exists() or digest((root / path).read_bytes()) != digest(data)]
-    if not changed and (root / RECORD).exists():
+    if not changed and recorded(root) == theme:
         return []
     for path in changed:
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         (root / path).write_bytes(files[path])
-    record = {"repository": "OKHP3/OverKill-Hill", "revision": sha, "sha256": digest(files[THEME])}
-    (root / RECORD).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     for hook in HOOKS:
         if (root / hook).exists():
             subprocess.run([sys.executable, hook], cwd=root, check=True, stdout=subprocess.DEVNULL)
-    return changed
+    record = {"repository": "OKHP3/OverKill-Hill", "revision": sha, "sha256": theme}
+    (root / RECORD).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    return [*changed, RECORD]
 
 
 def main() -> int:

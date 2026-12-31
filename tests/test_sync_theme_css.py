@@ -17,6 +17,8 @@ GOOD = """/* @forge-tokens:start */ :root { --background: 1; } /* @forge-tokens:
 .glee-main .site-header { color: red; }
 .askjamie-main .site-header { color: red; }
 .primary-nav ul:where(.glee-main *, .askjamie-main *) { color: red; }
+.last { color: red; }
+/* @shared-theme:end */
 """
 
 
@@ -52,14 +54,14 @@ class SyncThemeCssTests(unittest.TestCase):
 
     def test_copies_the_stylesheet_its_fonts_and_their_license(self):
         self.assertEqual(sorted(self.run_sync()), ["assets/css/theme.css", "assets/fonts/dm-sans-400-latin.woff2",
-                                                   "assets/fonts/dm-sans-license.txt"])
+                                                   "assets/fonts/dm-sans-license.txt", sync.RECORD])
         self.assertEqual(self.theme.read_text(encoding="utf-8"), GOOD)
         self.assertRegex(json.loads((self.site / sync.RECORD).read_text())["revision"], r"^[0-9a-f]{40}$")
         self.assertEqual(self.run_sync(), [], "a second run changes nothing")
 
     def test_a_site_without_a_fonts_folder_gets_no_fonts(self):
         (self.site / "assets/fonts").rmdir()
-        self.assertEqual(self.run_sync(), ["assets/css/theme.css"])
+        self.assertEqual(self.run_sync(), ["assets/css/theme.css", sync.RECORD])
         self.assertFalse((self.site / "assets/fonts").exists())
 
     def test_a_local_edit_is_never_overwritten(self):
@@ -70,7 +72,8 @@ class SyncThemeCssTests(unittest.TestCase):
 
     def test_an_incomplete_source_is_refused(self):
         for broken in ("", GOOD.replace("@forge-tokens:end", ""), GOOD.replace(".askjamie-main .site-header", ".x"),
-                       GOOD.replace(":where(.glee-main *, .askjamie-main *)", ""), GOOD + ".open {"):
+                       GOOD.replace(":where(.glee-main *, .askjamie-main *)", ""),
+                       GOOD[:GOOD.index(".last")], GOOD.replace(".last {", ".last {{")):
             with self.subTest(broken=broken[-40:]):
                 self.commit(broken)
                 with self.assertRaises(sync.SyncError):
@@ -82,6 +85,22 @@ class SyncThemeCssTests(unittest.TestCase):
         with self.assertRaises(sync.SyncError):
             self.run_sync()
         self.assertEqual(self.theme.read_text(encoding="utf-8"), "old {}\n")
+
+    def test_a_failed_step_is_repeated_by_the_next_run(self):
+        hook = self.site / sync.HOOKS[-1]
+        hook.write_text("raise SystemExit(1)\n", encoding="utf-8")
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_sync()
+        hook.write_text("open('step-ran', 'w').close()\n", encoding="utf-8")
+        self.assertEqual(self.run_sync(), [sync.RECORD])
+        self.assertTrue((self.site / "step-ran").exists())
+        sync.check_local(self.site)
+        self.assertEqual(self.run_sync(), [])
+
+    def test_a_copy_made_by_hand_gets_its_record(self):
+        self.theme.write_text(GOOD, encoding="utf-8")
+        self.assertIn(sync.RECORD, self.run_sync())
+        sync.check_local(self.site)
 
     def test_a_short_revision_is_refused(self):
         with self.assertRaisesRegex(sync.SyncError, "40-character"):
