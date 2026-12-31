@@ -5,7 +5,7 @@
   "sources": [
     {
       "origin": "https://askjamie.bot",
-      "sha256": "b5053f294dc3d4be8ba321fd91cc711deb73f85b9244bee635b52c257431a03b",
+      "sha256": "b1560a6761842649b130002b77ec09a9afdecbe2b7f07b11e71e88694ef9b3ec",
       "records": 27
     }
   ],
@@ -33,8 +33,8 @@
     {
       "id": "https://askjamie.bot/contact/",
       "url": "https://askjamie.bot/contact/",
-      "title": "Contact AskJamie™ | Project Inquiries & Collaboration",
-      "description": "Contact AskJamie™ for project inquiries, collaboration, and professional engagements. Reach out about AI persona work, BrandGuard™, or the Lens System.",
+      "title": "Contact AskJamie™ | Questions & Collaboration",
+      "description": "Contact AskJamie™ with questions, feedback, or collaboration ideas. Reach out about the site, the BrandGuard™ case studies, or the Lens System.",
       "origin": "https://askjamie.bot",
       "status": "Published page",
       "indexed": true,

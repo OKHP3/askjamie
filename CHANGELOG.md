@@ -5,6 +5,9 @@ All notable changes to the **AskJamie™** public repository are recorded here.
 ## [Unreleased]
 
 ### Changed
+- Paused project services across the site: removed the Fiverr links, the BrandGuard
+  conversation buttons, and the service options on the Contact page. Questions still go
+  to contact@askjamie.bot. Reverting the pull request that made this change restores them.
 - Brought `theme.css`, `app.js`, `mermaid-init.js` and the vendored Mermaid
   runtime level with OverKill Hill. Mermaid moves from 12.4.1 to 13.0.0.
 - The search box now suggests writing, resume, decisions and clarity, and its

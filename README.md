@@ -24,7 +24,7 @@ This repository is itself a portfolio artifact — a proof of what intentional, 
 /                     # Homepage — what AskJamie is, who it's for
 about/                # About — the strategic intelligence layer
 universe/             # OKHP³ Universe — ecosystem map (Mermaid diagram)
-contact/              # Contact — six labeled inquiry-path cards
+contact/              # Contact: five labeled subject cards
 legal/                # Legal — terms, privacy, BrandGuard™ disclaimer
 how-askjamie-works/    # How the Lens System works and where its limits are
 found-ry/             # Feature page for the private local capability workbench
