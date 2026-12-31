@@ -83,8 +83,8 @@ The archived cache tool remains historical provenance only.
 ## Deployed Pages sample
 
 `post-deployment-hero-styles.yml` separately runs the Chromium hero-style
-checker after a successful main push completes Site Validation, or by manual
-dispatch. It checks the BrandGuard hub and Universe at 390 by 844 pixels,
+checker after a main push completes Site Validation and publishes, or by manual
+dispatch. A run that skipped publishing because `main` had moved on is not checked. It checks the BrandGuard hub and Universe at 390 by 844 pixels,
 including the critical stylesheet response and attachment, selected computed
 styles, console/page errors, and local request failures or bad responses.
 The workflow retains JSON and Markdown evidence outside the public release.

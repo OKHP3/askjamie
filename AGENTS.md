@@ -451,7 +451,8 @@ coverage. A failed post-deployment probe does not undo the successful Pages acti
 Site Validation run, or manual dispatch. It runs Chromium fixtures and checks
 the published BrandGuard hub and Universe at 390 by 844 pixels for the critical
 stylesheet response, selected computed hero styles, and route-specific browser
-failures. It retains JSON and Markdown receipts outside the public artifact.
+failures. It is skipped when the triggering run did not publish because `main`
+had moved on. It retains JSON and Markdown receipts outside the public artifact.
 The triggering source revision is not a served-revision identity. This finite
 two-route check does not establish complete behavior, performance, other
 browser engines, or human spoken output. For local use of
