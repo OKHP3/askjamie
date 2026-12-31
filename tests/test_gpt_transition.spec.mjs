@@ -31,7 +31,7 @@ try {
   await page.goto(base);
   const isMac = await page.evaluate(() => /Mac|iPod|iPhone|iPad/.test(navigator.platform));
   const searchShortcut = isMac ? 'Meta+k' : 'Control+k';
-  const searchLabel = isMac ? 'Open search (⌘K)' : 'Open search (Ctrl+K)';
+  const searchLabel = isMac ? 'Search ⌘K' : 'Search Ctrl+K';
   assert.equal(await page.locator('[data-transition-dialog], [data-transition-open]').count(), 0);
   const homeNotice = page.locator('.site-status--jamie');
   assert.equal(await homeNotice.isVisible(), true);

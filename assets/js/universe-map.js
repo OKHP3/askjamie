@@ -6,7 +6,7 @@ function linkNodes(group) {
     if (!/^n[0-9a-f]{16}$/.test(id)) continue;
     const url = new URL(link.getAttribute("href"), location.origin);
     if (url.origin !== location.origin || !url.pathname.startsWith("/") || url.search) continue;
-    const node = group.querySelector(`svg .node[id*="flowchart-${id}-"]`);
+    const node = group.querySelector(`svg g.node[data-id="${id}"]`);
     if (!node || node.parentElement.localName === "a") continue;
     const anchor = document.createElementNS("http://www.w3.org/2000/svg", "a");
     anchor.setAttribute("href", url.pathname + url.hash);
