@@ -443,13 +443,13 @@ try {
       '.askjamie-hero--universe [data-mermaid-failure-status]'
     );
     return status?.textContent.includes("could not be displayed") &&
-      !status.classList.contains("sr-only");
+      status.getBoundingClientRect().height > 20;
   }, { timeout: 15000 });
   check(
     (await renderFailureStatus.textContent()).includes("could not be displayed") &&
       await renderFailureStatus.getAttribute("role") === "status" &&
       await renderFailureStatus.getAttribute("aria-live") === "polite" &&
-      !(await renderFailureStatus.getAttribute("class")).split(/\s+/).includes("sr-only"),
+      await renderFailureStatus.isVisible(),
     "Universe render failure did not show an accessible unavailable status"
   );
   check(

@@ -35,14 +35,14 @@ async function ready(page, route = '/') {
       const overlay = page.locator('.okh-search-overlay');
       assert.equal(await overlay.getAttribute('aria-label'), 'Search AskJamie');
       await overlay.locator('button[data-q]').first().waitFor();
-      assert.match(await overlay.locator('input').getAttribute('placeholder'), /AskJamie/);
+      assert.match(await overlay.locator('input').getAttribute('placeholder'), /Search tools, guides, and questions/);
       const suggestions = await overlay.locator('button[data-q]').evaluateAll(es => es.map(e => e.dataset.q));
       for (const suggestion of suggestions) {
         await overlay.locator('input').fill(suggestion);
         assert.ok(await overlay.locator('.okh-search-result').count() > 0, suggestion);
       }
       await overlay.locator('input').fill('zzzzzzzznonexistent');
-      assert.match(await overlay.innerText(), /Try BrandGuard, BFS/);
+      assert.match(await overlay.innerText(), /Try writing, resume/);
       assert.doesNotMatch(await overlay.innerText(), /Council|Manifesto|Forge/);
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('.okh-search-trigger').evaluate(e => e === document.activeElement), true);
@@ -244,7 +244,7 @@ async function ready(page, route = '/') {
       const overlay = page.locator('.okh-search-overlay'); await overlay.locator('button[data-q]').first().waitFor();
       assert.equal(await overlay.getAttribute('aria-label'), 'Search OverKill Hill');
       assert.match(await overlay.locator('input').getAttribute('placeholder'), /Search the Forge/);
-      assert.deepEqual(await overlay.locator('button[data-q]').evaluateAll(es => es.map(e => e.textContent)), ['Mermaid', 'ROY', 'Council', 'Manifesto', 'diagram', 'v0.3 Visual Edition']);
+      assert.deepEqual(await overlay.locator('button[data-q]').evaluateAll(es => es.map(e => e.textContent)), ['mermaid', 'ROY', 'council', 'manifesto', 'diagram', 'visual edition']);
       return { fixtureOnly: true };
     } finally { await ctx.close(); }
   });

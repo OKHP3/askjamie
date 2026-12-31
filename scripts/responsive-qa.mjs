@@ -1675,7 +1675,7 @@ async function openUniversePageMapGroupForGeometryCheck(page, groupIndex, groupC
 
   // The page-init hook holds Mermaid's scheduled render callback until the
   // shell and its neighboring summaries have been measured.
-  await target.locator('.mermaid').scrollIntoViewIfNeeded();
+  await target.locator('.mermaid:not(svg)').scrollIntoViewIfNeeded();
   const renderScheduled = await page.waitForFunction(
     () => window.__responsiveQaMermaidRenderQueue?.length > 0,
     undefined,
@@ -1875,16 +1875,10 @@ async function addUniversePageMapConnectorFixtures(page, groupIndex) {
         { name: 'two-way', dasharray: 'none', markerDirections: ['start', 'end'] },
       ];
       const errors = [];
-      const sourceConnector = svg.querySelector(
-        'path.flowchart-link[marker-end], path.flowchart-link[marker-start]'
-      );
-      const sourceDirection = ['marker-end', 'marker-start']
-        .find(direction => sourceConnector?.hasAttribute(direction));
-      const sourceMarkerId = sourceConnector?.getAttribute(sourceDirection)
-        ?.match(/url\(["']?#([^"')]+)["']?\)/)?.[1];
-      const sourceMarker = sourceMarkerId
-        ? [...svg.querySelectorAll('marker')].find(marker => marker.id === sourceMarkerId)
-        : null;
+      // Mermaid 13 draws each arrowhead as a path.marker beside its line.
+      const sourceConnector = [...svg.querySelectorAll('g.flowchart-link')]
+        .find(connector => connector.querySelector(':scope > path.marker'));
+      const sourceMarker = sourceConnector?.querySelector(':scope > path.marker');
       if (!sourceConnector || !sourceMarker) {
         return {
           fixtures: [],
@@ -1895,52 +1889,42 @@ async function addUniversePageMapConnectorFixtures(page, groupIndex) {
       const fixtures = fixtureDefinitions.map(({ name, dasharray, markerDirections }) => {
         const directions = markerDirections ?? ['end'];
         let connector = svg.querySelector(
-          `path.flowchart-link[data-responsive-qa-connector-fixture="${name}"]`
+          `g.flowchart-link[data-responsive-qa-connector-fixture="${name}"]`
         );
         if (!connector) {
           connector = sourceConnector.cloneNode(true);
           connector.dataset.responsiveQaConnectorFixture = name;
-          connector.removeAttribute('marker-start');
-          connector.removeAttribute('marker-end');
+          connector.querySelectorAll(':scope > path.marker').forEach(marker => marker.remove());
           sourceConnector.parentElement.append(connector);
         }
         const markers = directions.map(direction => {
-          let marker = [...svg.querySelectorAll('marker')]
-            .find(candidate =>
-              candidate.dataset.responsiveQaConnectorFixture === name &&
-              candidate.dataset.responsiveQaConnectorFixtureDirection === direction
-            );
+          let marker = connector.querySelector(`:scope > path.marker[data-responsive-qa-connector-fixture-direction="${direction}"]`);
           if (!marker) {
             marker = sourceMarker.cloneNode(true);
-            marker.id = `${sourceMarker.id}-responsive-qa-${name}-${direction}`;
-            marker.dataset.responsiveQaConnectorFixture = name;
             marker.dataset.responsiveQaConnectorFixtureDirection = direction;
-            marker.removeAttribute('aria-hidden');
-            sourceMarker.parentElement.append(marker);
+            connector.append(marker);
           }
-          connector.setAttribute(`marker-${direction}`, `url(#${marker.id})`);
           return marker;
         });
+        const line = connector.querySelector(':scope > path:not(.marker)');
         if (name === 'opaque' || name === 'translucent' ||
             name === 'paint-translucent') {
           const dark = document.documentElement.getAttribute('data-color-scheme') === 'dark';
           const paint = dark ? '#fff' : '#000';
-          connector.style.stroke = paint;
-          connector.style.strokeOpacity = name === 'paint-translucent' ? '0.25' : '1';
-          connector.style.opacity = name === 'translucent' ? '0.25' : '1';
+          line.style.stroke = paint;
+          line.style.strokeOpacity = name === 'paint-translucent' ? '0.25' : '1';
+          line.style.opacity = name === 'translucent' ? '0.25' : '1';
           for (const marker of markers) {
-            for (const path of marker.querySelectorAll('path')) {
-              path.style.fill = paint;
-              path.style.fillOpacity = name === 'paint-translucent' ? '0.25' : '1';
-              path.style.opacity = name === 'translucent' ? '0.25' : '1';
-            }
+            marker.style.fill = paint;
+            marker.style.fillOpacity = name === 'paint-translucent' ? '0.25' : '1';
+            marker.style.opacity = name === 'translucent' ? '0.25' : '1';
           }
         } else {
-          connector.style.strokeDasharray = dasharray;
+          line.style.strokeDasharray = dasharray;
         }
         return {
           name,
-          dasharray: getComputedStyle(connector).strokeDasharray,
+          dasharray: getComputedStyle(line).strokeDasharray,
           marker_directions: directions.map(direction => `marker-${direction}`),
         };
       });
@@ -2113,15 +2097,16 @@ async function captureUniversePageMapReadability(page, groupIndex, theme) {
           ratio: contrast(foreground, background),
         }];
       });
-    const connectorElements = [...(svg?.querySelectorAll('path.flowchart-link') ?? [])];
+    const connectorElements = [...(svg?.querySelectorAll('g.flowchart-link') ?? [])];
     const flowConnectors = connectorElements.map((connector, connectorIndex) => {
-      const style = getComputedStyle(connector);
+      const line = connector.querySelector(':scope > path:not(.marker)');
+      const style = getComputedStyle(line);
       const foreground = style.stroke;
-      const chain = opacityChain(connector);
+      const chain = opacityChain(line);
       const strokeOpacity = Number(style.strokeOpacity || 1);
       const effectiveOpacity = chain.combined * strokeOpacity;
       return {
-        element: `svg .edgePaths path.flowchart-link:nth-of-type(${connectorIndex + 1})`,
+        element: `svg .edgePaths g.flowchart-link:nth-of-type(${connectorIndex + 1})`,
         foreground,
         background: paperBackground,
         ratio: contrastAfterOpacity(foreground, paperBackground, effectiveOpacity),
@@ -2134,24 +2119,14 @@ async function captureUniversePageMapReadability(page, groupIndex, theme) {
         fixture: connector.dataset.responsiveQaConnectorFixture ?? null,
       };
     });
-    const markerReferences = connectorElements.flatMap((connector, connectorIndex) =>
-      ['marker-start', 'marker-end'].flatMap(direction => {
-        const markerId = connector.getAttribute(direction)
-          ?.match(/url\(["']?#([^"')]+)["']?\)/)?.[1];
-        return markerId ? [{ markerId, direction, connector, connectorIndex }] : [];
-      })
-    );
-    const markerIds = [...new Set(markerReferences.map(reference => reference.markerId))];
-    const arrowheads = markerReferences.flatMap(
-      ({ markerId, direction, connector, connectorIndex }) => {
+    const arrowheads = connectorElements.flatMap((connector, connectorIndex) => {
       const connectorElement =
-        `svg .edgePaths path.flowchart-link:nth-of-type(${connectorIndex + 1})`;
-      const marker = [...(svg?.querySelectorAll('marker') ?? [])]
-        .find(candidate => candidate.id === markerId);
-      if (!marker) {
+        `svg .edgePaths g.flowchart-link:nth-of-type(${connectorIndex + 1})`;
+      const markers = [...connector.querySelectorAll(':scope > path.marker')];
+      if (!markers.length) {
         return [{
-          element: `svg marker#${markerId} (${direction})`,
-          direction,
+          element: `${connectorElement} path.marker (missing)`,
+          direction: 'marker-end',
           connector_element: connectorElement,
           foreground: null,
           background: paperBackground,
@@ -2159,31 +2134,28 @@ async function captureUniversePageMapReadability(page, groupIndex, theme) {
           fixture: connector.dataset.responsiveQaConnectorFixture ?? null,
         }];
       }
-      return [...marker.querySelectorAll('path')].flatMap((path, pathIndex) => {
+      return markers.flatMap((path, pathIndex) => {
+        const direction = `marker-${path.dataset.responsiveQaConnectorFixtureDirection ?? 'end'}`;
         const style = getComputedStyle(path);
-        const markerChain = opacityChain(path, marker);
-        const connectorChain = opacityChain(connector);
+        const chain = opacityChain(path);
         return ['fill', 'stroke'].flatMap(property => {
           const foreground = style[property];
-          if (foreground === 'none' || !color(foreground)) return [];
+          if (foreground === 'none') return [];
           const paintOpacity = Number(style.getPropertyValue(`${property}-opacity`) || 1);
-          const effectiveOpacity = connectorChain.combined *
-            markerChain.combined * paintOpacity;
+          const effectiveOpacity = chain.combined * paintOpacity;
           return [{
-            element: `svg marker#${markerId} path:nth-of-type(${pathIndex + 1}) ` +
-              `${property} (${direction})`,
+            element: `${connectorElement} path.marker:nth-of-type(${pathIndex + 2}) ${property}`,
             direction,
             connector_element: connectorElement,
             foreground,
             background: paperBackground,
             effective_opacity: effectiveOpacity,
             opacity_values: {
-              connector_element_chain: connectorChain.values,
-              marker_element_chain: markerChain.values,
+              element_chain: chain.values,
               paint_opacity: style.getPropertyValue(`${property}-opacity`),
             },
             ratio: contrastAfterOpacity(foreground, paperBackground, effectiveOpacity),
-            fixture: marker.dataset.responsiveQaConnectorFixture ?? null,
+            fixture: connector.dataset.responsiveQaConnectorFixture ?? null,
           }];
         });
       });
@@ -2196,7 +2168,6 @@ async function captureUniversePageMapReadability(page, groupIndex, theme) {
       edge_labels: edgeLabels,
       flow_connectors: flowConnectors,
       arrowheads,
-      marker_ids: markerIds,
     };
   }, { index: groupIndex, themeName: theme });
 
@@ -2347,7 +2318,7 @@ async function captureUniversePageMapReadability(page, groupIndex, theme) {
       );
     }
   }
-  if (evidence.marker_ids.length === 0 || evidence.arrowheads.length === 0) {
+  if (evidence.arrowheads.length === 0) {
     errors.push(
       `UNIVERSE PAGE MAP ARROWHEAD READABILITY INVALID: theme=${theme} ${groupLabel} ` +
       `direction=marker-start|marker-end element=svg marker reference ` +
@@ -10753,7 +10724,7 @@ async function checkUniverseMermaidFailure(browser, viewport, url) {
         );
       }
 
-      await group.locator('.mermaid').scrollIntoViewIfNeeded();
+      await group.locator('.mermaid:not(svg)').scrollIntoViewIfNeeded();
       const renderStarted = await targetPage.waitForFunction(index => {
         const currentGroup = document.querySelectorAll(
           '.universe-map-generated .universe-map-group'
@@ -11563,7 +11534,7 @@ async function checkUniverseMermaidFailure(browser, viewport, url) {
       return route.continue();
     });
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    await page.locator('.askjamie-hero--universe .mermaid').scrollIntoViewIfNeeded();
+    await page.locator('.askjamie-hero--universe .mermaid:not(svg)').scrollIntoViewIfNeeded();
 
     const renderStarted = await page.waitForFunction(() => {
       const diagram = document.querySelector('.askjamie-hero--universe .mermaid');

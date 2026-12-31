@@ -89,10 +89,11 @@ Out of scope unless explicitly requested:
 ### Confirmed architecture
 
 - Frontend: vanilla HTML5, CSS3 custom properties, and browser JavaScript.
-- Diagramming: Mermaid.js 12.4.1 is vendored locally under
+- Diagramming: Mermaid.js 13.0.0 is vendored locally under
   `assets/vendor/mermaid/` and imported by `universe/index.html`.
-  Initialization preserves dagre, default/classic appearance and 200px
-  flowchart label wrapping. Mermaid 12 requires ES2024 and Safari 17.4+;
+  The vendor directory, `app.js` and `mermaid-init.js` are byte-identical to
+  OverKill Hill's. Edit them there. Map colors and corners for Mermaid 13 live
+  in `assets/css/critical-hero.css`. Mermaid 13 needs a current browser;
   native page-map links remain the fallback. Chromium checks do not establish
   Firefox/WebKit or human screen-reader acceptance.
 - Typography: AskJamie pages load Baloo 2, Open Sans, and Kalam from the
@@ -435,7 +436,9 @@ an independently hosted URL or human acceptance.
 On a successful push to `main`, the workflow
 prepares `.scratch/pages-release/` and passes that exact commit-named artifact
 to a deploy job that depends on validation. The isolated deploy runner downloads
-that artifact into `dist-pages/`. `CNAME` declares `askjamie.bot`.
+that artifact into `dist-pages/`. Before publishing, the runner checks the live
+`main` ref. A superseded commit can finish validation, and only the current
+commit can publish. `CNAME` declares `askjamie.bot`.
 
 After the Pages action succeeds, `scripts/check-deployed-pages.py` compares four
 served files with the exact downloaded artifact and checks three representative
@@ -456,8 +459,7 @@ browser engines, or human spoken output. For local use of
 evidence home. See `scripts/README.md` for the fixture command and scope.
 
 `hosted-js-smoke.yml` provides a separate scheduled hosted check with retained
-reports. `public-gpt-links.yml` is a manual probe of retired GPT addresses; a
-200 response there does not prove access. Their presence does not
+reports. Its presence does not
 prove the most recent run passed. `.replit` still declares `publicDir = "."`
 for a separate Replit deployment configuration; that is not the GitHub Pages
 artifact boundary. No Replit publication is implied by the local preview.
