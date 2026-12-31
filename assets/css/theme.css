@@ -6485,7 +6485,7 @@ html body .forge-masthead :focus-visible { outline: 3px solid #ffcf91; outline-o
   html body .forge-masthead > .hero-inner { width: calc(100% - 2rem); padding: 2rem 0; }
   html body .forge-masthead .hero-grid:has(.hero-visual, .gpt-hero__side) { grid-template-columns: minmax(0, 1fr); }
   html body .forge-masthead .hero-visual { max-width: 320px; margin: 0; }
-  html body .forge-masthead .hero-visual img { max-height: 280px; object-position: left center; }
+  html body .forge-masthead .hero-visual img { max-height: 320px; }
 }
 
 /* SECTION · GLEE
