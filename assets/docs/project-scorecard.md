@@ -20,7 +20,7 @@ artifact passed the repository release workflow and deployed successfully.
 | Discovery and explanation | 27 sitemap routes and 27 generated search entries, including the How AskJamie Works explanation page. |
 | Client-side search | Shared overlay and dedicated search route in `assets/js/app.js`, backed by generated JSON. |
 | Analytics and typography | Unconditional GA4 `G-MT9Y10YY0G` and intentionally external Google Fonts. The Legal page describes analytics use. |
-| Universe diagram | Locally vendored Mermaid 12.2.0, browser initialization, and a static fallback. |
+| Universe diagram | Locally vendored Mermaid 13.0.0, browser initialization, and a static fallback. |
 | Release pipeline | `.github/workflows/validate.yml` validates structure, fingerprints, links, Python tests, search freshness, browser responsive behavior, smoke behavior, and canonical audit before packaging and dependent Pages deployment. |
 | Release boundary | `scripts/prepare-pages-artifact.py` constructs an allowlisted artifact. Use its current manifest for file counts, not a copied historical total. |
 | Hosted checks | A scheduled hosted JavaScript workflow retains diagnostics. Its existence does not prove any particular hosted run passed. |

@@ -5,6 +5,13 @@ All notable changes to the **AskJamie™** public repository are recorded here.
 ## [Unreleased]
 
 ### Changed
+- Brought `theme.css`, `app.js`, `mermaid-init.js` and the vendored Mermaid
+  runtime level with OverKill Hill. Mermaid moves from 12.4.1 to 13.0.0.
+- The search box now suggests writing, resume, decisions and clarity, and its
+  button is named "Search" instead of "Open search" for screen readers.
+- Universe maps keep their rounded boxes and theme colors under Mermaid 13.
+- Added the OverKill Hill P³ Discord invite to the Connect list in every footer,
+  after YouTube. The three sites share that server.
 - Removed every link to a ChatGPT GPT or private ChatGPT project from public
   pages and templates. OpenAI retired custom GPTs on December 11, 2026 for most
   accounts and workspaces. Former links now go to `/whats-next/`.

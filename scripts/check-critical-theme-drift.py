@@ -255,7 +255,7 @@ CONTRACTS = (
     ),
     Contract(
         "Mermaid loading reservation",
-        ".askjamie-main .askjamie-mermaid-shell .mermaid:not([data-universe-ready=\"1\"])",
+        ".askjamie-main .askjamie-mermaid-shell .mermaid:where(:not(svg)):not([data-universe-ready=\"1\"])",
         (".askjamie-main .askjamie-mermaid-shell .mermaid:where(:not(svg)):not([data-universe-ready=\"1\"])",),
         ("visibility", "font-size", "min-height"),
         ("visibility", "font-size", "min-height"),

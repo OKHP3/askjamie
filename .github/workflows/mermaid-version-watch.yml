@@ -93,7 +93,7 @@ jobs:
               'To resolve:',
               '1. Pull the new release, review its changelog for breaking changes (init ' +
               'config, security defaults, click-target handling).',
-              '2. Re-vendor `assets/vendor/mermaid/` (entry module + chunks) and update ' +
+              '2. Re-vendor `assets/vendor/mermaid/` from OverKill Hill once it has reviewed the release, and update ' +
               '`assets/vendor/mermaid/VERSION` and the README to match.',
               '3. Run `python3 scripts/generate-csp.py` and `python3 scripts/validate-site.py` ' +
               '-- the validator checks that the VERSION pin and the vendored bundle agree.',
