@@ -10,6 +10,8 @@ All notable changes to the **AskJamie™** public repository are recorded here.
   accounts and workspaces. Former links now go to `/whats-next/`.
 - Reworded pages that still described the GPTs as live, in migration, or
   something a visitor could build today.
+- Stopped the daily GPT link probe. It still runs on demand, but a 200 response
+  no longer means that a visitor can open the GPT.
 
 ## [1.2] — 2026-05-27 — Documentation refresh & portfolio-fit audit (Task #16)
 
