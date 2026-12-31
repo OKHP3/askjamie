@@ -4,6 +4,13 @@ All notable changes to the **AskJamie™** public repository are recorded here.
 
 ## [Unreleased]
 
+### Changed
+- Removed every link to a ChatGPT GPT or private ChatGPT project from public
+  pages and templates. OpenAI retired custom GPTs on December 11, 2026 for most
+  accounts and workspaces. Former links now go to `/whats-next/`.
+- Reworded pages that still described the GPTs as live, in migration, or
+  something a visitor could build today.
+
 ## [1.2] — 2026-05-27 — Documentation refresh & portfolio-fit audit (Task #16)
 
 ### Updated

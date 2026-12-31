@@ -14,7 +14,7 @@ This repository is itself a portfolio artifact — a proof of what intentional, 
 
 - **Static-site discipline**: pure HTML/CSS/JS with no application compilation or client framework. Validation and allowlisted artifact preparation run before GitHub Pages deployment.
 - **LLM discoverability** — `llms.txt` follows the emerging convention for AI-crawler entry points; every canonical URL is listed and machine-readable.
-- **GPT portfolio packaging** — each Lens System page is a self-contained case study for a custom GPT, structured for both human and AI readers.
+- **GPT portfolio packaging**: each Lens System page is a self-contained case study of a custom GPT that OpenAI has since retired, structured for both human and AI readers.
 - **BrandGuard™ concept development** — 13 public-information proofs-of-concept showing how brand AI safety guardrails are designed and documented.
 - **Agent-assisted build culture** — the site was built and maintained with the Replit AI agent; every quality gate, script, and audit convention was co-designed for that workflow.
 
@@ -29,7 +29,7 @@ legal/                # Legal — terms, privacy, BrandGuard™ disclaimer
 how-askjamie-works/    # How the Lens System works and where its limits are
 found-ry/             # Feature page for the private local capability workbench
 search/               # Site Search — full-text client-side search
-lens-system/          # Lens System hub — four purpose-built GPTs
+lens-system/          # Lens System hub: four retired GPTs, kept as case studies
   resume-representative/     # GPT-AJ01
   professional-portfolio/    # GPT-AJ02
   enterprise-sleuth/         # GPT-AJ03
@@ -82,7 +82,8 @@ provenance, browser checks and unverified coverage.
 GA4 is intentionally loaded unconditionally from each public page shell with
 measurement ID `G-MT9Y10YY0G`. `assets/js/app.js` provides the no-op-safe
 `askJamieTrack` wrapper and records `search_open`, `gpt_click`, and
-`inquiry_click` when the browser's analytics function is available. The Legal
+`inquiry_click` when the browser's analytics function is available. Public pages
+no longer link to ChatGPT GPTs, so `gpt_click` has nothing to record today. The Legal
 page discloses this behavior. The repository contains no visitor export, so
 it can prove the instrumentation exists but cannot prove visitor counts,
 engagement, conversions, or funnel rates.
@@ -106,7 +107,7 @@ for canonical tooling, removed duplicates, validation, and activation steps.
 
 - **Lens System** — a modular portfolio of AI case studies and GPT prototypes, each solving a real-world problem
 - **BrandGuard™ Series** — custom GPT proofs-of-concept demonstrating how brands can own their AI voice before drift defines it (LEGO, Starbucks, Builders FirstSource, Brooks Running, Ping, and more)
-- **Enterprise Sleuth™** — a working demo and recipe pack for building in-house AI investigator tools
+- **Enterprise Sleuth™**: a retired GPT demo, with the method for building in-house AI investigator tools
 - **Résumé Representative** — an AI-assisted professional portfolio tool
 
 ## Why It Matters

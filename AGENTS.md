@@ -155,8 +155,10 @@ pages including two utilities, 27 content routes, and 216 responsive
 route/viewport checks. The update introduced a transition dialog. The November 27
 update removed it from the homepage and dedicated GPT pages. The inline notices
 and links remain available without JavaScript.
-Published GPT names and links remain historical source references. A notice
-does not establish a tested or available replacement skill or plugin.
+Published GPT names remain historical references. A notice does not establish a
+tested or available replacement skill or plugin. OpenAI retired custom GPTs on
+December 11, 2026 for most accounts and workspaces, so public pages and
+templates do not link to `chatgpt.com/g/` destinations. Link to `/whats-next/`.
 
 The October 6, 2026 Replit integration keeps 27 content routes and expands
 responsive QA to ten viewports, including 320px and 360px, for 270

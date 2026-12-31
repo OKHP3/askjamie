@@ -1,4 +1,5 @@
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -29,31 +30,52 @@ LENS_CONTRACTS = {
 }
 
 
-def test_public_lens_pages_have_verified_chatgpt_links():
+def public_html_files():
+    skipped = {"assets", "dist-pages", "node_modules"}
+    return [
+        path
+        for path in ROOT.rglob("*.html")
+        if path.relative_to(ROOT).parts[0] not in skipped
+        and not path.relative_to(ROOT).parts[0].startswith(".")
+    ]
+
+
+def test_public_pages_and_templates_do_not_link_to_retired_gpts():
+    pages = public_html_files()
+    templates = list((ROOT / "assets/templates").glob("*.html"))
+    assert len(pages) >= 29
+    assert templates
+
+    offenders = [
+        str(path.relative_to(ROOT))
+        for path in pages + templates
+        if re.search(r"(chatgpt\.com|chat\.openai\.com)/g/", path.read_text(encoding="utf-8"))
+    ]
+    assert offenders == []
+
+
+def test_lens_pages_and_contact_state_the_retirement():
     contact = (ROOT / "contact/index.html").read_text(encoding="utf-8")
 
     for lens_id, contract in LENS_CONTRACTS.items():
         page = contract["page"].read_text(encoding="utf-8")
-        contact_path = f"/contact/#{contract['contact_id']}"
 
-        assert contract["url"].startswith("https://chatgpt.com/g/")
-        assert contract["url"] in page
-        assert f'href="{contract["url"]}"' in page
+        assert f'href="/whats-next/">GPT‑{lens_id} is retired</a>' in page
         assert "is in development" not in page
-        assert f'id="{contract["contact_id"]}"' in contact
-        assert contract["name"] in contact
-        assert contract["url"] in contact
         assert "early access" not in page
-        assert "early access" not in contact[contact.index(f'id="{contract["contact_id"]}"'):contact.index(f'id="{contract["contact_id"]}"') + 1200]
+        start = contact.index(f'id="{contract["contact_id"]}"')
+        section = contact[start:contact.index("</article>", start)]
+        assert contract["name"] in section
+        assert f'href="/whats-next/">What happened to GPT‑{lens_id}</a>' in section
+        assert "early access" not in section
 
 
 def test_lens_hub_labels_all_four_lenses():
     hub = (ROOT / "lens-system/index.html").read_text(encoding="utf-8")
 
-    for lens_id, contract in LENS_CONTRACTS.items():
-        assert f"GPT‑{lens_id} is a legacy custom GPT. Migration is in progress." in hub
-        assert contract["url"] in hub
-    assert '<strong class="site-status-eyebrow">Legacy GPT</strong>' in hub
+    for lens_id in LENS_CONTRACTS:
+        assert f"GPT‑{lens_id} is a retired custom GPT." in hub
+    assert hub.count('<strong class="site-status-eyebrow">Retired GPT</strong>') == 4
     assert "original BrandGuard GPT case studies" in hub
 
 
