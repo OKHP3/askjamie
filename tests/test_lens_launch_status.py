@@ -1,6 +1,8 @@
 import re
 from pathlib import Path
 
+from bs4 import BeautifulSoup
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -9,16 +11,19 @@ LENS_CONTRACTS = {
     "AJ01": {
         "page": ROOT / "lens-system/resume-representative/index.html",
         "contact_id": "inquiry-paths-aj01",
+        "inquiry_count": 1,
         "name": "Résumé Representative",
     },
     "AJ02": {
         "page": ROOT / "lens-system/professional-portfolio/index.html",
         "contact_id": "inquiry-paths-aj02",
+        "inquiry_count": 2,
         "name": "Professional Portfolio",
     },
     "AJ03": {
         "page": ROOT / "lens-system/enterprise-sleuth/index.html",
         "contact_id": "inquiry-paths-aj03",
+        "inquiry_count": 1,
         "name": "Enterprise Sleuth",
     },
 }
@@ -62,20 +67,38 @@ def test_pages_and_templates_do_not_present_a_retired_gpt_as_current():
     assert offenders == []
 
 
-def test_lens_pages_and_contact_state_the_retirement():
-    contact = (ROOT / "contact/index.html").read_text(encoding="utf-8")
+def retirement_links(container):
+    links = []
+    for anchor in container.select("a"):
+        label = anchor.get_text(" ", strip=True).replace("\u2011", "-")
+        if label.startswith("What happened to GPT"):
+            links.append((label, anchor.get("href")))
+    return links
+
+
+def test_lens_pages_link_to_their_own_inquiry_and_retirement_notice():
+    contact = BeautifulSoup(
+        (ROOT / "contact/index.html").read_text(encoding="utf-8"), "html.parser"
+    )
 
     for lens_id, contract in LENS_CONTRACTS.items():
         page = contract["page"].read_text(encoding="utf-8")
+        detail = BeautifulSoup(page, "html.parser")
+        target = contract["contact_id"]
+        inquiries = [a["href"] for a in detail.select('a[href^="/contact/#inquiry-paths-"]')]
+        assert inquiries == [f"/contact/#{target}"] * contract["inquiry_count"], lens_id
 
         assert f'href="/whats-next/">GPT‑{lens_id} is retired</a>' in page
         assert "is in development" not in page
         assert "early access" not in page
-        start = contact.index(f'id="{contract["contact_id"]}"')
-        section = contact[start:contact.index("</article>", start)]
-        assert contract["name"] in section
-        assert f'href="/whats-next/">What happened to GPT‑{lens_id}</a>' in section
-        assert "early access" not in section
+        cards = contact.select(f"#{target}")
+        assert len(cards) == 1 and cards[0].name == "article", target
+        card = cards[0]
+        assert contract["name"] in card.h3.get_text(strip=True)
+        assert "early access" not in card.get_text(" ", strip=True)
+        expected = [(f"What happened to GPT-{lens_id}", "/whats-next/")]
+        assert retirement_links(detail) == expected, lens_id
+        assert retirement_links(card) == expected, target
 
 
 RETIRED_GPT_PAGES = {
@@ -112,10 +135,28 @@ def test_each_brandguard_case_study_names_its_own_retired_gpt():
         assert retired == [gpt_id], f"{slug}: {retired}"
 
 
-def test_lens_hub_labels_all_four_lenses():
-    hub = (ROOT / "lens-system/index.html").read_text(encoding="utf-8")
-
-    for lens_id in LENS_CONTRACTS:
-        assert f"GPT‑{lens_id} is a retired custom GPT." in hub
-    assert hub.count('<strong class="site-status-eyebrow">Retired GPT</strong>') == 4
-    assert "original BrandGuard GPT case studies" in hub
+def test_lens_hub_pairs_each_notice_with_its_own_destination():
+    hub = BeautifulSoup(
+        (ROOT / "lens-system/index.html").read_text(encoding="utf-8"), "html.parser"
+    )
+    cards = hub.select("#lenses article")
+    destinations = {
+        key: (value["name"], value["page"].parent.relative_to(ROOT).as_posix())
+        for key, value in LENS_CONTRACTS.items()
+    }
+    destinations["AJ04"] = ("BrandGuard", "lens-system/okhp3-brandguard")
+    assert len(cards) == len(destinations)
+    for lens_id, (name, route) in destinations.items():
+        matches = [card for card in cards if name in card.h3.get_text(" ", strip=True)]
+        assert len(matches) == 1, name
+        card = matches[0]
+        badges = card.select("strong.site-status-eyebrow")
+        assert [badge.get_text(strip=True) for badge in badges] == ["Retired GPT"], name
+        links = card.select('a[href^="/lens-system/"]')
+        assert [link["href"] for link in links] == [f"/{route}/"], name
+        assert lens_id in links[0].get_text(strip=True), name
+        notice = card.select_one(".site-status-body").get_text(" ", strip=True)
+        if lens_id == "AJ04":
+            assert "original BrandGuard GPT case studies" in notice
+        else:
+            assert f"GPT‑{lens_id} is a retired custom GPT." in notice
