@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Copy theme.css from OverKill Hill, where it is edited, into this site.
+"""Copy the shared files from OverKill Hill, where they are edited, into this site.
 
-The file is the same on overkillhill.com, glee-fully.tools and askjamie.bot.
+theme.css, app.js and mermaid-init.js are the same on overkillhill.com, glee-fully.tools
+and askjamie.bot. mermaid-init.js stays as it is while the two sites vendor different
+Mermaid versions.
 A site with an assets/fonts/ folder also gets the font files that the stylesheet
-names. The exact source commit is written to scripts/theme-css-source.json.
+names. The exact source commit and file hashes are written to scripts/theme-css-source.json.
 
 Usage:
     python3 scripts/sync-theme-css.py                    # latest OverKill Hill main
     python3 scripts/sync-theme-css.py --revision <sha>   # one exact commit
-    python3 scripts/sync-theme-css.py --check            # is the local copy untouched?
+    python3 scripts/sync-theme-css.py --check            # are the local copies untouched?
 
 Nothing is written when a check fails. When a follow-up step fails, the files are
-new but the record is gone, so the next run repeats the steps. Exit codes: 0 done or
+new but the record is gone, so the next run repeats the steps. To undo such a run,
+restore the files and the record with git. Exit codes: 0 done or
 already current, 1 when a check or a step failed.
 """
 
@@ -30,7 +33,13 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "https://github.com/OKHP3/OverKill-Hill.git"
 THEME = "assets/css/theme.css"
 FONT_LOADER = "assets/js/brandguard-fonts.js"
+MERMAID = "assets/js/mermaid-init.js"
+MERMAID_VERSION = "assets/vendor/mermaid/VERSION"
+APP = "assets/js/app.js"
+# The files that must never be edited here.
+SHARED = (THEME, APP, MERMAID)
 RECORD = "scripts/theme-css-source.json"
+ASSET_RE = re.compile(r"/(assets/(?:css|js|vendor)/[\w./-]+\.(?:css|m?js))")
 FONT_RE = re.compile(r"/(assets/fonts/([a-z0-9-]+)\.woff2)")
 # The last line of the file. Without it, the source was cut short.
 END = "/* @shared-theme:end */"
@@ -49,6 +58,7 @@ HOOKS = (
     "scripts/sync-universe-map.py",
     "scripts/sync-css-version.py",
     "scripts/cache-bust.py",
+    "scripts/generate-csp.py",
 )
 
 
@@ -87,27 +97,33 @@ def check_theme(css: str) -> None:
         raise SyncError("the source theme.css has unbalanced braces")
 
 
-def check_local(root: Path) -> None:
+def check_local(root: Path, paths: tuple[str, ...] = SHARED) -> None:
     """Refuse to overwrite an edit that was made here instead of at the source."""
-    sha256 = recorded(root)
-    if sha256 is None:
-        raise SyncError(f"{RECORD} is missing or damaged, so local edits cannot be ruled out")
-    if sha256 != digest((root / THEME).read_bytes()):
-        raise SyncError(f"{THEME} was edited in this repository. Move the edit to OverKill Hill's {THEME} first")
+    known = recorded(root)
+    for path in paths:
+        if path not in known:
+            raise SyncError(f"{RECORD} is damaged or does not list {path}, so local edits cannot be ruled out. "
+                            "Restore it with git, then run this again")
+        if known[path] != local(root, path):
+            raise SyncError(f"{path} was edited in this repository. Move the edit to OverKill Hill's {path} first")
 
 
 def collect(repo: Path, sha: str, root: Path) -> dict[str, bytes]:
-    """Read the stylesheet and everything it needs from the source commit."""
+    """Read the shared files and the fonts they need from the source commit."""
     def read(path: str) -> bytes:
         return git(repo, "show", f"{sha}:{path}")
 
-    files = {THEME: read(THEME)}
+    files = {path: read(path) for path in SHARED}
+    version = root / MERMAID_VERSION
+    if not version.exists() or version.read_bytes().split() != read(MERMAID_VERSION).split():
+        del files[MERMAID]  # it is written for one Mermaid version
+        print(f"::warning::{MERMAID} was left as it is. Bring {MERMAID_VERSION} level with OverKill Hill first.")
     check_theme(files[THEME].decode("utf-8"))
     if (root / FONT_LOADER).exists():
         files[FONT_LOADER] = read(FONT_LOADER)
     if not (root / "assets/fonts").is_dir():
         return files  # this site loads its fonts from a font service
-    text = "\n".join(data.decode("utf-8") for data in files.values())
+    text = "\n".join(files[path].decode("utf-8") for path in (THEME, FONT_LOADER) if path in files)
     fonts = dict(FONT_RE.findall(text))
     for path in fonts:
         files[path] = read(path)
@@ -118,11 +134,26 @@ def collect(repo: Path, sha: str, root: Path) -> dict[str, bytes]:
     return files
 
 
-def recorded(root: Path) -> str | None:
+def warn_about_new_files(files: dict[str, bytes], root: Path) -> None:
+    """Name files that a script asks for since the last sync and that this site lacks."""
+    for path in SHARED:
+        if path not in files or not (root / path).exists():
+            continue
+        new, old = (set(ASSET_RE.findall(data.decode("utf-8"))) for data in (files[path], (root / path).read_bytes()))
+        for asset in sorted(new - old - set(files)):
+            if not (root / asset).exists():
+                print(f"::warning::{path} now names {asset}, which this site does not have. Add it if this site uses it.")
+
+
+def local(root: Path, path: str) -> str | None:
+    return digest((root / path).read_bytes()) if (root / path).exists() else None
+
+
+def recorded(root: Path) -> dict[str, str]:
     try:
-        return json.loads((root / RECORD).read_text(encoding="utf-8"))["sha256"]
+        return dict(json.loads((root / RECORD).read_text(encoding="utf-8"))["files"])
     except (OSError, ValueError, KeyError, TypeError):
-        return None
+        return {}
 
 
 def sync(root: Path, source: str, revision: str | None, force: bool = False) -> list[str]:
@@ -131,13 +162,13 @@ def sync(root: Path, source: str, revision: str | None, force: bool = False) -> 
         repo = Path(folder)
         sha = fetch(source, revision, repo)
         files = collect(repo, sha, root)
-    theme = digest(files[THEME])
-    if not force and digest((root / THEME).read_bytes()) != theme:
-        check_local(root)
-    changed = [path for path, data in files.items()
-               if not (root / path).exists() or digest((root / path).read_bytes()) != digest(data)]
-    if not changed and recorded(root) == theme:
+    wanted = {path: digest(files[path]) if path in files else local(root, path) for path in SHARED}
+    changed = [path for path, data in files.items() if local(root, path) != digest(data)]
+    # A file that is left as it is must be unedited even with force, or the edit would become the record.
+    check_local(root, tuple(path for path in SHARED if path not in files or (path in changed and not force)))
+    if not changed and recorded(root) == wanted:
         return []
+    warn_about_new_files(files, root)
     (root / RECORD).unlink(missing_ok=True)  # a run that stops halfway leaves no record
     for path in changed:
         (root / path).parent.mkdir(parents=True, exist_ok=True)
@@ -145,7 +176,11 @@ def sync(root: Path, source: str, revision: str | None, force: bool = False) -> 
     for hook in HOOKS:
         if (root / hook).exists():
             subprocess.run([sys.executable, hook], cwd=root, check=True, stdout=subprocess.DEVNULL)
-    record = {"repository": "OKHP3/OverKill-Hill", "revision": sha, "sha256": theme}
+    for path in SHARED:
+        if local(root, path) != wanted[path]:
+            raise SyncError(f"a follow-up step changed {path}, because it names a file that is not the same version "
+                            f"here as in OverKill Hill. Bring that file level, restore {path} and {RECORD} with git and run this again")
+    record = {"repository": "OKHP3/OverKill-Hill", "revision": sha, "files": wanted}
     (root / RECORD).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     return [*changed, RECORD]
 
@@ -154,19 +189,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--revision", help="full commit SHA in OverKill Hill (default: latest main)")
     parser.add_argument("--source", default=SOURCE, help=argparse.SUPPRESS)
-    parser.add_argument("--check", action="store_true", help="only check that the local copy was not edited here")
-    parser.add_argument("--force", action="store_true", help="overwrite the local copy even when it was edited here")
+    parser.add_argument("--check", action="store_true", help="only check that the local copies were not edited here")
+    parser.add_argument("--force", action="store_true", help="overwrite the local copies even when they were edited here")
     args = parser.parse_args()
     try:
         if args.check:
             check_local(ROOT)
-            print(f"{THEME} matches its recorded source.")
+            print("The shared files match their recorded source.")
             return 0
         changed = sync(ROOT, args.source, args.revision, args.force)
     except (SyncError, subprocess.CalledProcessError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
-    print("\n".join(["Updated:", *changed]) if changed else f"{THEME} is already current.")
+    print("\n".join(["Updated:", *changed]) if changed else "The shared files are already current.")
     return 0
 
 

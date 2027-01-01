@@ -1,8 +1,9 @@
-# Brings in theme.css when it changes in OKHP3/OverKill-Hill, the only place it is edited.
+# Brings in theme.css, app.js and mermaid-init.js when they change in OKHP3/OverKill-Hill, the
+# only place they are edited.
 # Opens a pull request. It never writes to main, and it fails when the source is
-# incomplete or when theme.css was edited in this repository.
+# incomplete or when one of the files was edited in this repository.
 
-name: Sync theme.css
+name: Sync shared files
 
 on:
   schedule:
@@ -34,10 +35,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Copy the stylesheet
-        run: python3 scripts/sync-theme-css.py
+      - name: Copy the shared files
+        shell: bash # stops when the script fails, not only when tee does
+        run: python3 scripts/sync-theme-css.py | tee "$RUNNER_TEMP/sync.txt"
 
-      - name: Test the sync script and the new copy
+      - name: Test the sync script and the new copies
         run: python3 tests/test_sync_theme_css.py
 
       - name: Open or update the pull request
@@ -45,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$(git status --porcelain)" ]; then
-            echo "theme.css is already current."
+            echo "The shared files are already current."
             exit 0
           fi
           revision="$(python3 -c 'import json; print(json.load(open("scripts/theme-css-source.json"))["revision"])')"
@@ -54,6 +56,7 @@ jobs:
           git switch -C "$BRANCH"
           git add -A
           push=yes
+          files=(assets/css/theme.css assets/js/app.js assets/js/mermaid-init.js assets/js/brandguard-fonts.js assets/fonts)
           # Exit code 2 means that the branch does not exist. Any other error stops the run.
           found=0
           git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null || found=$?
@@ -61,8 +64,8 @@ jobs:
           if [ "$found" -eq 0 ]; then
             git fetch --quiet origin "$BRANCH"
             old="$(git rev-parse FETCH_HEAD)"
-            if git diff --cached --quiet FETCH_HEAD -- assets/css/theme.css assets/fonts; then
-              echo "The branch already holds this copy."
+            if git diff --cached --quiet FETCH_HEAD -- "${files[@]}"; then
+              echo "The branch already holds these copies."
               push=no
             elif git log --no-merges --format='%ae%n%ce' FETCH_HEAD --not origin/main | grep -qv 'github-actions\[bot\]'; then
               echo "::error::$BRANCH holds commits from a person. Merge or close its pull request, then delete the branch."
@@ -72,15 +75,19 @@ jobs:
             exit "$found"
           fi
           if [ "$push" = yes ]; then
-            git commit -m "Sync theme.css from OverKill Hill ${revision:0:7}"
+            git commit -m "Sync shared files from OverKill Hill ${revision:0:7}"
             git push --force-with-lease="$BRANCH:$old" origin "$BRANCH"
           elif gh pr list --head "$BRANCH" --state closed --json headRefOid --jq '.[].headRefOid' | grep -q "$old"; then
             echo "A person closed the pull request for this copy."
             exit 0
           fi
-          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
-            gh pr create --draft --base main --head "$BRANCH" --title "Sync theme.css from OverKill Hill" \
-              --body "Copies \`assets/css/theme.css\` from OKHP3/OverKill-Hill. The exact commit is in \`scripts/theme-css-source.json\`. Check the site in light and dark mode, on a phone and a desktop, then merge. Make stylesheet edits in OverKill Hill, not here."
+          notes="$(sed -n 's/^::warning::/- Check: /p' "$RUNNER_TEMP/sync.txt")"
+          body="Copies \`theme.css\`, \`app.js\` and \`mermaid-init.js\` from OKHP3/OverKill-Hill. The exact commit is in \`scripts/theme-css-source.json\`. \`mermaid-init.js\` is left out while the two sites use different Mermaid versions. Check the site in light and dark mode, on a phone and a desktop, with a search and a diagram, then merge. Edit these files in OverKill Hill, not here.${notes:+$'\n\n'$notes}"
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')"
+          if [ -z "$number" ]; then
+            gh pr create --draft --base main --head "$BRANCH" --title "Sync shared files from OverKill Hill" --body "$body"
+          elif [ "$push" = yes ]; then
+            gh pr edit "$number" --body "$body"
           fi
           # GitHub starts no checks for a pull request made with the built-in token.
           # A rerun starts only the ones that are missing.
