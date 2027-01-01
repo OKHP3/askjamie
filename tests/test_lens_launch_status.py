@@ -95,6 +95,7 @@ def test_lens_pages_link_to_their_own_inquiry_and_retirement_notice():
         assert len(cards) == 1 and cards[0].name == "article", target
         card = cards[0]
         assert contract["name"] in card.h3.get_text(strip=True)
+        assert "early access" not in str(card)
         assert "early access" not in card.get_text(" ", strip=True)
         expected = [(f"What happened to GPT-{lens_id}", "/whats-next/")]
         assert retirement_links(detail) == expected, lens_id
@@ -146,6 +147,7 @@ def test_lens_hub_pairs_each_notice_with_its_own_destination():
     }
     destinations["AJ04"] = ("BrandGuard", "lens-system/okhp3-brandguard")
     assert len(cards) == len(destinations)
+    assert len(hub.select("strong.site-status-eyebrow")) == len(destinations)
     for lens_id, (name, route) in destinations.items():
         matches = [card for card in cards if name in card.h3.get_text(" ", strip=True)]
         assert len(matches) == 1, name
