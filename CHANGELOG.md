@@ -5,6 +5,8 @@ All notable changes to the **AskJamie™** public repository are recorded here.
 ## [Unreleased]
 
 ### Changed
+- The weekly sync from OverKill Hill now also brings in `app.js` and `mermaid-init.js`,
+  and a test fails when one of them is edited here.
 - Paused project services across the site: removed the Fiverr links, the BrandGuard
   conversation buttons, and the service options on the Contact page. Questions still go
   to contact@askjamie.bot. Reverting the pull request that made this change restores them.

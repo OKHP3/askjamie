@@ -1,5 +1,7 @@
 """Checks for scripts/sync-theme-css.py, using a small local source repository."""
+import contextlib
 import importlib.util
+import io
 import json
 import subprocess
 import tempfile
@@ -28,16 +30,22 @@ class SyncThemeCssTests(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.source, self.site = Path(folder.name, "source"), Path(folder.name, "site")
         self.commit(GOOD)
-        for name in ("assets/css", "assets/fonts", "scripts"):
+        for name in ("assets/css", "assets/fonts", "assets/js", "assets/vendor/mermaid", "scripts"):
             (self.site / name).mkdir(parents=True)
         self.theme = self.site / sync.THEME
-        self.theme.write_text("old {}\n", encoding="utf-8")
-        self.record(self.theme.read_bytes())
+        for path in sync.SHARED:
+            (self.site / path).write_text("old {}\n", encoding="utf-8")
+        (self.site / sync.MERMAID_VERSION).write_text("13.0.0\n", encoding="utf-8")
+        files = {path: sync.digest(b"old {}\n") for path in sync.SHARED}
+        (self.site / sync.RECORD).write_text(json.dumps({"files": files}), encoding="utf-8")
 
-    def record(self, data):
-        (self.site / sync.RECORD).write_text(json.dumps({"sha256": sync.digest(data)}), encoding="utf-8")
+    def read(self, path):
+        return (self.site / path).read_text(encoding="utf-8")
 
-    def commit(self, css):
+    def commit(self, css, mermaid="13.0.0", app="app"):
+        for path, text in ((sync.APP, app), (sync.MERMAID, "init"), (sync.MERMAID_VERSION, mermaid)):
+            (self.source / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.source / path).write_text(text + "\n", encoding="utf-8")
         (self.source / "assets/css").mkdir(parents=True, exist_ok=True)
         (self.source / "assets/fonts").mkdir(parents=True, exist_ok=True)
         (self.source / sync.THEME).write_text(css, encoding="utf-8")
@@ -52,23 +60,74 @@ class SyncThemeCssTests(unittest.TestCase):
     def run_sync(self, **options):
         return sync.sync(self.site, str(self.source), options.pop("revision", None), **options)
 
-    def test_copies_the_stylesheet_its_fonts_and_their_license(self):
+    def test_copies_the_shared_files_the_fonts_and_their_license(self):
         self.assertEqual(sorted(self.run_sync()), ["assets/css/theme.css", "assets/fonts/dm-sans-400-latin.woff2",
-                                                   "assets/fonts/dm-sans-license.txt", sync.RECORD])
+                                                   "assets/fonts/dm-sans-license.txt", sync.APP, sync.MERMAID,
+                                                   sync.RECORD])
+        self.assertEqual((self.read(sync.APP), self.read(sync.MERMAID)), ("app\n", "init\n"))
         self.assertEqual(self.theme.read_text(encoding="utf-8"), GOOD)
         self.assertRegex(json.loads((self.site / sync.RECORD).read_text())["revision"], r"^[0-9a-f]{40}$")
         self.assertEqual(self.run_sync(), [], "a second run changes nothing")
 
     def test_a_site_without_a_fonts_folder_gets_no_fonts(self):
         (self.site / "assets/fonts").rmdir()
-        self.assertEqual(self.run_sync(), ["assets/css/theme.css", sync.RECORD])
+        self.assertEqual(self.run_sync(), [*sync.SHARED, sync.RECORD])
         self.assertFalse((self.site / "assets/fonts").exists())
 
     def test_a_local_edit_is_never_overwritten(self):
-        self.theme.write_text("old {} /* edited here */\n", encoding="utf-8")
+        for path in sync.SHARED:
+            with self.subTest(path=path):
+                (self.site / path).write_text("old {} /* edited here */\n", encoding="utf-8")
+                with self.assertRaisesRegex(sync.SyncError, path + " was edited in this repository"):
+                    self.run_sync()
+                self.assertEqual(self.read(path), "old {} /* edited here */\n")
+                (self.site / path).write_text("old {}\n", encoding="utf-8")
+
+    def test_the_diagram_script_waits_for_the_same_mermaid_version(self):
+        self.commit(GOOD, mermaid="14.0.0")
+        self.assertNotIn(sync.MERMAID, self.run_sync())
+        self.assertEqual((self.read(sync.APP), self.read(sync.MERMAID)), ("app\n", "old {}\n"))
+        sync.check_local(self.site)
+        self.assertEqual(self.run_sync(), [])
+        (self.site / sync.MERMAID).write_text("edited {}\n", encoding="utf-8")
         with self.assertRaisesRegex(sync.SyncError, "edited in this repository"):
             self.run_sync()
-        self.assertIn("edited here", self.theme.read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(sync.SyncError, "edited in this repository"):
+            self.run_sync(force=True)
+        record = self.read(sync.RECORD)
+        (self.site / sync.RECORD).unlink()
+        with self.assertRaisesRegex(sync.SyncError, "Restore it with git"):
+            self.run_sync()
+        (self.site / sync.RECORD).write_text(record, encoding="utf-8")
+        (self.site / sync.MERMAID).write_text("old {}\n", encoding="utf-8")
+        (self.site / sync.MERMAID_VERSION).write_text("14.0.0\n", encoding="utf-8")
+        self.assertEqual(self.run_sync(), [sync.MERMAID, sync.RECORD])
+
+    def test_a_site_without_mermaid_keeps_its_diagram_script(self):
+        (self.site / sync.MERMAID_VERSION).unlink()
+        self.assertNotIn(sync.MERMAID, self.run_sync())
+
+    def test_a_script_that_names_a_missing_file_gets_a_warning(self):
+        (self.site / "assets/js/here.js").write_text("", encoding="utf-8")
+        self.commit(GOOD, app='import("/assets/js/new.js"); import("/assets/js/here.js")')
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.run_sync()
+        self.assertIn("::warning::assets/js/app.js now names assets/js/new.js", output.getvalue())
+        self.assertNotIn("here.js", output.getvalue())
+
+    def test_a_step_that_changes_a_shared_file_is_refused(self):
+        hook = self.site / sync.HOOKS[-1]
+        hook.write_text(f"open({sync.APP!r}, 'a').write('local hash')\n", encoding="utf-8")
+        with self.assertRaisesRegex(sync.SyncError, "follow-up step changed assets/js/app.js"):
+            self.run_sync()
+        self.assertFalse((self.site / sync.RECORD).exists())
+
+    def test_a_record_from_the_stylesheet_only_version_is_renewed(self):
+        self.run_sync()
+        (self.site / sync.RECORD).write_text(json.dumps({"sha256": sync.digest(GOOD.encode())}), encoding="utf-8")
+        self.assertEqual(self.run_sync(), [sync.RECORD])
+        sync.check_local(self.site)
 
     def test_an_incomplete_source_is_refused(self):
         for broken in ("", GOOD.replace("@forge-tokens:end", ""), GOOD.replace(".askjamie-main .site-header", ".x"),
