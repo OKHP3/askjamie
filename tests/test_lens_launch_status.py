@@ -1,5 +1,6 @@
 import re
 from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -100,6 +101,45 @@ def test_lens_pages_link_to_their_own_inquiry_and_retirement_notice():
         expected = [(f"What happened to GPT-{lens_id}", "/whats-next/")]
         assert retirement_links(detail) == expected, lens_id
         assert retirement_links(card) == expected, target
+
+
+def test_contact_links_address_jamie_with_only_the_advertised_subject():
+    contact = BeautifulSoup(
+        (ROOT / "contact/index.html").read_text(encoding="utf-8"), "html.parser"
+    )
+    guidance = contact.select_one("#reach-out #inquiry-guidance")
+    assert guidance is not None
+    notice = " ".join(guidance.stripped_strings)
+    assert "Project services are paused." in notice
+    assert "leave out sensitive details" in notice
+
+    def check_email(container, subject):
+        links = container.select('a[href^="mailto:"]')
+        assert len(links) == 1, subject
+        link = links[0]
+        url = urlsplit(link["href"])
+        assert (url.netloc, url.path, url.fragment) == ("", "contact@askjamie.bot", "")
+        assert parse_qsl(url.query, keep_blank_values=True, strict_parsing=True) == [
+            ("subject", subject)
+        ]
+        assert "inquiry-guidance" in link.get("aria-describedby", "").split()
+        return link
+
+    check_email(contact.select_one("#reach-out"), "[Collaboration]")
+    subjects = {
+        "BrandGuard™ case studies": "[BrandGuard]",
+        "Résumé Representative": "[Resume Representative]",
+        "Professional Portfolio": "[Professional Portfolio]",
+        "Enterprise Sleuth™": "[Enterprise Sleuth]",
+        "General collaboration": "[Collaboration]",
+    }
+    cards = contact.select("#inquiry-paths article")
+    assert len(cards) == len(subjects)
+    assert {card.h3.get_text(strip=True) for card in cards} == subjects.keys()
+    for card in cards:
+        subject = subjects[card.h3.get_text(strip=True)]
+        link = check_email(card, subject)
+        assert link.code.get_text(strip=True) == subject
 
 
 RETIRED_GPT_PAGES = {
