@@ -5,6 +5,8 @@ All notable changes to the **AskJamie™** public repository are recorded here.
 ## [Unreleased]
 
 ### Changed
+- Brought `theme.css` level with OverKill Hill (pull request 441 there). The change fixes
+  dark mode on Glee-fully. AskJamie's own colors stay as they were.
 - The weekly sync from OverKill Hill now also brings in `app.js` and `mermaid-init.js`,
   and a test fails when one of them is edited here.
 - Paused project services across the site: removed the Fiverr links, the BrandGuard

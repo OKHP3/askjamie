@@ -7416,6 +7416,11 @@ html[data-color-scheme="dark"] .glee-main {
   --color-inline-link:  #f07585;   /* AA normal text on dark surfaces */
   --color-heading:      var(--color-fg);
 }
+/* Glee pages keep data-theme="light", so the light page gradient above
+   outranks .glee-main and stays behind the dark-mode text without this. */
+html[data-color-scheme="dark"] body.glee-main {
+  background: var(--color-bg);
+}
 
 /* ── Glee dark mode: component-level overrides ──────────────────────────────
    Token overrides above reach all var(--color-*) consumers automatically.
@@ -7485,7 +7490,7 @@ html[data-color-scheme="dark"] .glee-main .latest-pill {
 html[data-color-scheme="dark"] .glee-main .btn-quiet,
 html[data-color-scheme="dark"] .glee-main .btn-secondary {
   border-color: rgba(217, 79, 99, 0.35);
-  color: var(--color-accent);
+  color: var(--color-inline-link); /* coral #d94f63 is under 4.5:1 on the dark page and cards */
 }
 
 /* ── Glee dark-mode hardcoded-background overrides ──────────────────────────
@@ -7940,6 +7945,9 @@ html[data-color-scheme="dark"] .arcade-eyebrow {
     --color-inline-link:  #f07585;
     --color-heading:      var(--color-fg);
   }
+  html:not([data-color-scheme="light"]) body.glee-main {
+    background: var(--color-bg);
+  }
 }
 @media (prefers-color-scheme: dark) {
   html:not([data-color-scheme="light"]) .glee-main .card {
@@ -7997,7 +8005,7 @@ html[data-color-scheme="dark"] .arcade-eyebrow {
   html:not([data-color-scheme="light"]) .glee-main .btn-quiet,
   html:not([data-color-scheme="light"]) .glee-main .btn-secondary {
     border-color: rgba(217, 79, 99, 0.35);
-    color: var(--color-accent);
+    color: var(--color-inline-link);
   }
 }
 @media (prefers-color-scheme: dark) {
@@ -9532,11 +9540,24 @@ html[data-theme="light"] .glee-main .site-header .primary-nav a[aria-current="pa
 html[data-color-scheme="dark"] .glee-main .site-header .okh-search-trigger { color: var(--glee-paper-fg); border-color: rgba(46, 43, 41, 0.25); }
 html[data-color-scheme="dark"] .glee-main .site-header .okh-search-trigger kbd { color: var(--glee-paper-muted); border-color: rgba(46, 43, 41, 0.2); background: rgba(46, 43, 41, 0.05); }
 html[data-color-scheme="dark"] .glee-main .site-specials--glee { color: var(--glee-paper-amber); }
+html[data-color-scheme="dark"] .glee-main .askjamie-paper { background: var(--color-surface); }
+html[data-color-scheme="dark"] .glee-main .askjamie-hero--universe :is(.hero-subtitle, .hero-tagline, .eyebrow) { color: var(--color-muted); }
+html[data-color-scheme="dark"] .glee-main .arcade-embed-note a { color: var(--color-inline-link); }
+html[data-color-scheme="dark"] .glee-main .arcade-embed-note { opacity: 1; }
+html[data-color-scheme="dark"] .glee-main .ko-fi-section { background: var(--color-surface); }
+html[data-color-scheme="dark"] .glee-main .okh-search-result-cat { color: #e6b07e; }
 .glee-main .site-header .okh-search-trigger:hover, .glee-main .site-header .okh-search-trigger:focus-visible, .glee-main .site-header .primary-nav a[aria-current="page"]:hover, .glee-main .site-header .primary-nav a.is-current:hover { color: var(--color-link-hover); }
 html[data-color-scheme="dark"] .glee-search-page__form, html[data-color-scheme="dark"] .glee-search-page__results > li { background: var(--color-surface); border-color: rgba(255, 216, 210, 0.12); }
 @media (prefers-color-scheme: dark) {
   html:not([data-color-scheme="light"]) .glee-main .site-header .okh-search-trigger { color: var(--glee-paper-fg); border-color: rgba(46, 43, 41, 0.25); }
   html:not([data-color-scheme="light"]) .glee-main .site-header .okh-search-trigger kbd { color: var(--glee-paper-muted); border-color: rgba(46, 43, 41, 0.2); background: rgba(46, 43, 41, 0.05); }
+  html:not([data-color-scheme="light"]) .glee-main .site-specials--glee { color: var(--glee-paper-amber); }
+  html:not([data-color-scheme="light"]) .glee-main .askjamie-paper { background: var(--color-surface); }
+  html:not([data-color-scheme="light"]) .glee-main .askjamie-hero--universe :is(.hero-subtitle, .hero-tagline, .eyebrow) { color: var(--color-muted); }
+  html:not([data-color-scheme="light"]) .glee-main .arcade-embed-note a { color: var(--color-inline-link); }
+  html:not([data-color-scheme="light"]) .glee-main .arcade-embed-note { opacity: 1; }
+  html:not([data-color-scheme="light"]) .glee-main .ko-fi-section { background: var(--color-surface); }
+  html:not([data-color-scheme="light"]) .glee-main .okh-search-result-cat { color: #e6b07e; }
   html:not([data-color-scheme="light"]) .glee-search-page__form, html:not([data-color-scheme="light"]) .glee-search-page__results > li { background: var(--color-surface); border-color: rgba(255, 216, 210, 0.12); }
 }
 .arcade-callout { background: var(--color-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg, 1.25rem); padding: 1.75rem 2rem; max-width: 40rem; margin: 0 auto; }
