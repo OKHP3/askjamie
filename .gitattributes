@@ -9,3 +9,6 @@ scripts/post-merge.sh text eol=lf
 # Retained generator output uses byte-exact freshness checks.
 assets/audit/universe-map/** text=auto eol=lf
 assets/data/universe-map.json text=auto eol=lf
+
+# GitHub's Languages bar: leave out the installed agent skills.
+.agents/** linguist-vendored
