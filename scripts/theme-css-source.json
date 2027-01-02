@@ -1,8 +1,8 @@
 {
   "repository": "OKHP3/OverKill-Hill",
-  "revision": "2d41053230fa7f80224887a5292eddc0b01f9dba",
+  "revision": "2b7dbd4fc1c3e0b1771c483e8abc2de3f0ad739f",
   "files": {
-    "assets/css/theme.css": "ce97d5dcd1a2a6195cfec0e747d4ac3afd717cf74dbc9686193169974f0913b3",
+    "assets/css/theme.css": "86e7f3da3780de3c6d71b42c19f079a83cae1dcebe6baf42f37d9b3b09133a42",
     "assets/js/app.js": "d056b90b23f6bfb7abaea1096a7096774240c1171b94a9cef49fe57acf94b2e8",
     "assets/js/mermaid-init.js": "8a7c90f4b454556172629f602a933564483559cdd8d52ccbf1021c0d013327f2"
   }
