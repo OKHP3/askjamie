@@ -242,7 +242,7 @@
   --sidebar-foreground: 222 47% 11%;
   --sidebar-border: 30 18% 86%;
   --sidebar-primary: 25 63% 47%;
-  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-primary-foreground: 222 47% 11%;
   --sidebar-accent: 25 40% 92%;
   --sidebar-accent-foreground: 25 63% 35%;
   --sidebar-ring: 25 63% 47%;
@@ -337,7 +337,7 @@
   --sidebar-foreground: 220 14% 90%;
   --sidebar-border: 224 20% 16%;
   --sidebar-primary: 25 63% 58%;
-  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-primary-foreground: 222 47% 11%;
   --sidebar-accent: 25 25% 18%;
   --sidebar-accent-foreground: 25 50% 75%;
   --sidebar-ring: 25 63% 58%;
@@ -636,9 +636,9 @@
 
 /* Optional light theme toggle */
 :root[data-theme="light"] {
-  --color-bg: #eff2f5;
+  --color-bg: #f0ebe5;            /* warm paper, the same page color as the companion apps */
   --color-surface: #f6f2ee;       /* warm paper — cards/panels */
-  --color-surface-soft: #f0ebe5;  /* slightly richer paper for soft insets */
+  --color-surface-soft: #faf7f3;  /* lighter paper, so soft panels stand out from the page */
   --color-fg: #0f172a;
   --color-muted: #4b5563;
   --color-border-subtle: rgba(15, 23, 42, 0.08);
@@ -662,8 +662,9 @@ html[data-theme="dark"] body {
   background: radial-gradient(circle at top, #1f2933, #020617);
 }
 
-html[data-theme="light"] body {
-  background: radial-gradient(circle at top, #e5e8ed, #eff2f5);
+/* Glee-fully and AskJamie show their own page color. :where() adds no weight. */
+html[data-theme="light"] body:where(:not(.glee-main, .askjamie-main)) {
+  background: radial-gradient(circle at top, #ebe6e0, #f0ebe5);
 }
 
 /* ===== SCROLL OFFSET (sticky header compensation) ===================== */
@@ -3756,8 +3757,9 @@ html[data-theme="light"] body:has(#murderbird-genesis) .footer-built-with a {
 }
 
 /* ── Light-mode overrides for dark-hardcoded components ─────────────────── */
-html[data-theme="light"] body .status-item .check         { color: #15803d; }
-html[data-theme="light"] body .timeline-row-label.worked  { color: #15803d; }
+html[data-theme="light"] body .status-item .check         { color: #166534; }
+html[data-theme="light"] body .timeline-row-label.worked  { color: #166534; }
+html[data-theme="light"] body .phase-pill--active         { color: #854d0e; }
 html[data-theme="light"] body .timeline-row-label.broke   { color: #b91c1c; }
 html[data-theme="light"] body .bench-pass                 { color: #166534; }
 html[data-theme="light"] body .bench-warn                 { color: #92400e; }
@@ -5294,7 +5296,7 @@ sentinel artwork used on this error page, we override two rules:
 }
 
 :root[data-theme="light"] .inline-code-example {
-  background: #f1f5f9;
+  background: var(--color-surface);
   border-color: rgba(0, 0, 0, 0.08);
   border-left-color: var(--okh-amber);
   color: #1e293b;
@@ -5381,7 +5383,7 @@ sentinel artwork used on this error page, we override two rules:
 
 :root[data-theme="light"] .artifact-card,
 :root[data-theme="light"] .code-drop {
-  background: #f8fafc;
+  background: var(--color-surface-soft);
 }
 
 :root[data-theme="light"] .artifact-copy,
@@ -7416,8 +7418,7 @@ html[data-color-scheme="dark"] .glee-main {
   --color-inline-link:  #f07585;   /* AA normal text on dark surfaces */
   --color-heading:      var(--color-fg);
 }
-/* Glee pages keep data-theme="light", so the light page gradient above
-   outranks .glee-main and stays behind the dark-mode text without this. */
+/* Glee pages keep data-theme="light". This keeps the page dark in dark mode. */
 html[data-color-scheme="dark"] body.glee-main {
   background: var(--color-bg);
 }
